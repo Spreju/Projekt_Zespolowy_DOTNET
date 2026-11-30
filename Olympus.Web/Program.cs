@@ -40,6 +40,9 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddSingleton<IPlikiService, LocalPlikiService>();
 builder.Services.AddScoped<IModlitwaService, ModlitwaService>();
 
+// serwis misji
+builder.Services.AddScoped<IMisjaService, MisjaService>();
+
 builder.Services.AddControllersWithViews();
 builder.Services.AddTransient<IPasswordResetEmailSender,SmtpPasswordResetEmailSender>();
 

@@ -84,6 +84,21 @@
                                 </a>
                             </li>
                         }
+                        
+                        @* linki do misji *@
+                        @if (User.IsInRole("Hero") || User.IsInRole("God") || User.IsInRole("Zeus"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Misje" asp-action="Index">Misje</a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Hero"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Misje" asp-action="Moje">Moje misje</a>
+                            </li>
+                        }
                     </ul>
 
                     <ul class="navbar-nav">
