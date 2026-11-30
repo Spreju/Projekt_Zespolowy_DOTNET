@@ -371,6 +371,7 @@ FodyWeavers.xsd
 
 # Lokalne nadpisania konfiguracji
 appsettings.Local.json
+appsettings.Development.json
 
 # Bazy SQLite
 *.db
