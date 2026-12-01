@@ -48,7 +48,7 @@ builder.Services.AddTransient<IPasswordResetEmailSender,SmtpPasswordResetEmailSe
 
 var app = builder.Build();
 
-// Role oraz bóstwa startowe (operacje idempotentne)
+// Role, bóstwa oraz konta systemowe (operacje idempotentne)
 using (var scope = app.Services.CreateScope())
 {
     try
@@ -56,8 +56,11 @@ using (var scope = app.Services.CreateScope())
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         await RoleSeeder.SeedRoleAsync(roleManager);
 
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
         await OlympusDataSeeder.SeedBogowieAsync(db);
+        await OlympusDataSeeder.SeedKontaSystemoweAsync(db, userManager);
     }
     catch (Exception ex)
     {
@@ -65,7 +68,6 @@ using (var scope = app.Services.CreateScope())
             "Nie udało się zasiać danych startowych. Czy zastosowano migracje (dotnet ef database update)?");
     }
 }
-
 
 if (!app.Environment.IsDevelopment())
 {
