@@ -2,18 +2,20 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Olympus.Data.Identity;
-using Olympus.DATA.Identity;
 using Olympus.Web.ViewModels;
+
 namespace Olympus.Web.Controllers;
+
 public class ProfileController : Controller
 {
-    
     private readonly UserManager<ApplicationUser> _userManager;
+
     public ProfileController(UserManager<ApplicationUser> userManager)
     {
         _userManager = userManager;
     }
-    [Authorize(Roles = UserRoles.Mortal)]
+
+    [Authorize]
     [HttpGet]
     public async Task<IActionResult> Index()
     {
@@ -22,6 +24,7 @@ public class ProfileController : Controller
         {
             return NotFound();
         }
+
         var roles = await _userManager.GetRolesAsync(user);
         var model = new ProfileViewModel
         {
