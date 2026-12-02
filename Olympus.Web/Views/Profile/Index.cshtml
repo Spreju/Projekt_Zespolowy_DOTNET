@@ -4,36 +4,52 @@
     ViewData["Title"] = "Mój profil";
 }
 
-<h1>Mój profil OLYMPUS</h1>
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8">
+        <div class="mb-3">
+            <h2>Mój profil</h2>
+            <p class="text-muted">Podstawowe informacje o Twoim koncie w systemie OLYMPUS.</p>
+        </div>
 
-<p>Witaj na swojej stronie profilu!</p>
+        <div class="card mb-4">
+            <div class="card-header">
+                Dane konta
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Nazwa użytkownika</dt>
+                    <dd class="col-sm-8">@Model.DisplayName</dd>
 
-<hr />
+                    <dt class="col-sm-4">Adres e-mail</dt>
+                    <dd class="col-sm-8">@Model.Email</dd>
 
-<h3>Informacje o użytkowniku</h3>
+                    <dt class="col-sm-4">Przypisane role</dt>
+                    <dd class="col-sm-8 mb-0">
+                        @if (Model.Roles.Any())
+                        {
+                            @foreach (var role in Model.Roles)
+                            {
+                                <span class="badge bg-secondary me-1">@role</span>
+                            }
+                        }
+                        else
+                        {
+                            <span class="text-muted">Brak przypisanych ról</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </div>
 
-<p>
-    <strong>Nazwa użytkownika:</strong>
-    @Model.DisplayName
-</p>
-
-<p>
-    <strong>Adres e-mail:</strong>
-    @Model.Email
-</p>
-
-<h3>Twoje role</h3>
-
-@if (Model.Roles.Any())
-{
-    <ul>
-        @foreach (var role in Model.Roles)
-        {
-            <li>@role</li>
-        }
-    </ul>
-}
-else
-{
-    <p>Nie przypisano żadnych ról.</p>
-}
+        <div class="card">
+            <div class="card-header">
+                Statystyki i modlitwy
+            </div>
+            <div class="card-body">
+                <p class="text-muted mb-0">
+                    Sekcja w przygotowaniu — tutaj pojawi się Twój poziom pobożności oraz historia złożonych modlitw i ofiar.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
