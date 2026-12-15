@@ -5,7 +5,6 @@ using Olympus.Data.Data;
 using Olympus.Core.Interfaces;
 using Olympus.Data.Identity;
 using Olympus.Data.Services;
-using Olympus.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
