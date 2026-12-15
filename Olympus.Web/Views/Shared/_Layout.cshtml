@@ -1,7 +1,16 @@
-﻿@using Olympus.Data.Identity
+@using Olympus.Data.Identity
 @using Microsoft.AspNetCore.Identity
 
 @inject UserManager<ApplicationUser> UserManager
+
+@{
+    var isLandingPage = ViewData["IsLandingPage"] is true;
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var useAppShell = !isLandingPage && isAuthenticated;
+
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+}
 
 <!DOCTYPE html>
 <html lang="pl">
@@ -23,171 +32,264 @@
           asp-append-version="true" />
 </head>
 
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom shadow-sm mb-3">
-            <div class="container-fluid">
-
-                <a class="navbar-brand"
-                   asp-controller="Home"
-                   asp-action="Index">
-                    OLYMPUS
-                </a>
-
-                <button class="navbar-toggler"
-                        type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target=".navbar-collapse"
-                        aria-controls="navbarSupportedContent"
-                        aria-expanded="false"
-                        aria-label="Przełącz nawigację">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-controller="Home"
-                               asp-action="Index">
-                                Strona główna
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-controller="Home"
-                               asp-action="Privacy">
-                                Prywatność
-                            </a>
-                        </li>
-
-                        @if (User.IsInRole("Oracle") || User.IsInRole("God") || User.IsInRole("Zeus"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-controller="Oracle"
-                                   asp-action="Index">
-                                    Wyrocznia
-                                </a>
-                            </li>
-                        }
-                        @if (User.IsInRole("Mortal"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-controller="Modlitwy"
-                                   asp-action="Index">
-                                    Moje modlitwy
-                                </a>
-                            </li>
-                        }
-
-                        @if (User.IsInRole("God") || User.IsInRole("Zeus"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-controller="Modlitwy"
-                                   asp-action="Skrzynka">
-                                    Skrzynka modlitw
-                                </a>
-                            </li>
-                        }
-                        
-                        @* linki do misji *@
-                        @if (User.IsInRole("Hero") || User.IsInRole("God") || User.IsInRole("Zeus"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Misje" asp-action="Index">Misje</a>
-                            </li>
-                        }
-
-                        @if (User.IsInRole("Hero"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Misje" asp-action="Moje">Moje misje</a>
-                            </li>
-                        }
-
-                        @* Zmiana ról kont - tylko Zeus *@
-                        @if (User.IsInRole("Zeus"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Admin" asp-action="Index">Panel Zeusa</a>
-                            </li>
-                        }
-                    </ul>
-
-                    <ul class="navbar-nav">
-
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            var currentUser = await UserManager.GetUserAsync(User);
-                            var displayName = !string.IsNullOrWhiteSpace(currentUser?.DisplayName)
-                                ? currentUser.DisplayName
-                                : User.Identity?.Name;
-
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Profile" asp-action="Index">Witaj, @displayName!</a>
-                            </li>
-
-                            <li class="nav-item">
-                                <form asp-controller="Account"
-                                      asp-action="Logout"
-                                      method="post">
-
-                                    <button type="submit"
-                                            class="nav-link btn btn-link text-dark">
-                                        Wyloguj się
-                                    </button>
-
-                                </form>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-controller="Account"
-                                   asp-action="Register">
-                                    Zarejestruj się
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link text-dark"
-                                   asp-controller="Account"
-                                   asp-action="Login">
-                                    Zaloguj się
-                                </a>
-                            </li>
-                        }
-
-                    </ul>
-                </div>
+<body class="@(isLandingPage ? "landing-layout" : useAppShell ? "olympus-app-body" : string.Empty)">
+    @if (useAppShell)
+    {
+        <div class="olympus-app-shell welcome-screen-static" id="welcomeScreen">
+            <div class="welcome-backdrop" aria-hidden="true">
+                <div class="welcome-bg-layer" data-phase="dawn"></div>
+                <div class="welcome-bg-layer" data-phase="day"></div>
+                <div class="welcome-bg-layer" data-phase="evening"></div>
+                <div class="welcome-bg-layer" data-phase="night"></div>
             </div>
-        </nav>
-    </header>
 
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+            <div class="welcome-shade" aria-hidden="true"></div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - OLYMPUS
+            <form asp-controller="Account"
+                  asp-action="Logout"
+                  method="post"
+                  class="app-logout-form">
+                <button type="submit" class="app-logout-btn">Wyloguj się</button>
+            </form>
+
+            <div class="app-layout-grid">
+                <aside class="app-sidebar" aria-label="Nawigacja główna">
+                    <div class="parchment sidebar-parchment">
+                        <div class="parchment-roll parchment-roll-top" aria-hidden="true"></div>
+
+                        <div class="parchment-sheet sidebar-sheet">
+                            <div class="sidebar-content">
+                                <a asp-controller="Home"
+                                   asp-action="Index"
+                                   class="sidebar-brand">
+                                    <span>OLYMPUS</span>
+                                    <span class="sidebar-brand-ornament" aria-hidden="true">
+                                        <span></span>
+                                        <span class="welcome-ornament-diamond"></span>
+                                        <span></span>
+                                    </span>
+                                </a>
+
+                                <nav class="sidebar-nav">
+                                    <a asp-controller="Home"
+                                       asp-action="Index"
+                                       class="sidebar-link @(currentController == "Home" ? "is-active" : string.Empty)">
+                                        <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
+                                        <span>Pulpit</span>
+                                    </a>
+
+                                    @if (User.IsInRole("Zeus"))
+                                    {
+                                        <a asp-controller="Admin"
+                                           asp-action="Index"
+                                           class="sidebar-link @(currentController == "Admin" ? "is-active" : string.Empty)">
+                                            <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
+                                            <span>Panel Zeusa</span>
+                                        </a>
+
+                                        <a asp-controller="Modlitwy"
+                                           asp-action="Skrzynka"
+                                           class="sidebar-link @(currentController == "Modlitwy" ? "is-active" : string.Empty)">
+                                            <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
+                                            <span>Wszystkie modlitwy</span>
+                                        </a>
+
+                                        <a asp-controller="Misje"
+                                           asp-action="Index"
+                                           class="sidebar-link @(currentController == "Misje" ? "is-active" : string.Empty)">
+                                            <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
+                                            <span>Misje</span>
+                                        </a>
+
+                                        <a asp-controller="Interwencje"
+                                           asp-action="Index"
+                                           class="sidebar-link @(currentController == "Interwencje" ? "is-active" : string.Empty)">
+                                            <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
+                                            <span>Interwencje</span>
+                                        </a>
+
+                                        <a asp-controller="Podziemia"
+                                           asp-action="Index"
+                                           class="sidebar-link @(currentController == "Podziemia" ? "is-active" : string.Empty)">
+                                            <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
+                                            <span>Podziemia</span>
+                                        </a>
+
+                                        <a asp-controller="Oracle"
+                                           asp-action="Index"
+                                           class="sidebar-link @(currentController == "Oracle" ? "is-active" : string.Empty)">
+                                            <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
+                                            <span>Wyrocznia</span>
+                                        </a>
+                                    }
+                                    else if (User.IsInRole("God"))
+                                    {
+                                        <a asp-controller="Modlitwy"
+                                           asp-action="Skrzynka"
+                                           class="sidebar-link @(currentController == "Modlitwy" ? "is-active" : string.Empty)">
+                                            <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
+                                            <span>Modlitwy i ofiary</span>
+                                        </a>
+
+                                        <a asp-controller="Misje"
+                                           asp-action="Index"
+                                           class="sidebar-link @(currentController == "Misje" ? "is-active" : string.Empty)">
+                                            <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
+                                            <span>Misje dla herosów</span>
+                                        </a>
+
+                                        <a asp-controller="Interwencje"
+                                           asp-action="Index"
+                                           class="sidebar-link @(currentController == "Interwencje" ? "is-active" : string.Empty)">
+                                            <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
+                                            <span>Interwencje boskie</span>
+                                        </a>
+
+                                        <a asp-controller="Oracle"
+                                           asp-action="Index"
+                                           class="sidebar-link @(currentController == "Oracle" ? "is-active" : string.Empty)">
+                                            <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
+                                            <span>Wyrocznia</span>
+                                        </a>
+                                    }
+                                    else if (User.IsInRole("Hero"))
+                                    {
+                                        <a asp-controller="Misje"
+                                           asp-action="Index"
+                                           class="sidebar-link @(currentController == "Misje" && currentAction != "Moje" ? "is-active" : string.Empty)">
+                                            <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
+                                            <span>Dostępne misje</span>
+                                        </a>
+
+                                        <a asp-controller="Misje"
+                                           asp-action="Moje"
+                                           class="sidebar-link @(currentController == "Misje" && currentAction == "Moje" ? "is-active" : string.Empty)">
+                                            <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
+                                            <span>Moje misje</span>
+                                        </a>
+                                    }
+                                    else if (User.IsInRole("Hades"))
+                                    {
+                                        <a asp-controller="Podziemia"
+                                           asp-action="Index"
+                                           class="sidebar-link @(currentController == "Podziemia" ? "is-active" : string.Empty)">
+                                            <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
+                                            <span>Podziemia i Sąd</span>
+                                        </a>
+                                    }
+                                    else if (User.IsInRole("Oracle"))
+                                    {
+                                        <a asp-controller="Oracle"
+                                           asp-action="Index"
+                                           class="sidebar-link @(currentController == "Oracle" ? "is-active" : string.Empty)">
+                                            <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
+                                            <span>Wyrocznia</span>
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <a asp-controller="Modlitwy"
+                                           asp-action="Index"
+                                           class="sidebar-link @(currentController == "Modlitwy" && currentAction != "Create" ? "is-active" : string.Empty)">
+                                            <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
+                                            <span>Moje modlitwy</span>
+                                        </a>
+
+                                        <a asp-controller="Modlitwy"
+                                           asp-action="Create"
+                                           class="sidebar-link @(currentController == "Modlitwy" && currentAction == "Create" ? "is-active" : string.Empty)">
+                                            <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
+                                            <span>Złóż modlitwę</span>
+                                        </a>
+                                    }
+
+                                    <div class="sidebar-divider" aria-hidden="true"></div>
+
+                                    <a asp-controller="Profile"
+                                       asp-action="Index"
+                                       class="sidebar-link @(currentController == "Profile" ? "is-active" : string.Empty)">
+                                        <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
+                                        <span>Twój profil</span>
+                                    </a>
+
+                                    <a asp-controller="Account"
+                                       asp-action="ChangePassword"
+                                       class="sidebar-link @(currentController == "Account" && currentAction == "ChangePassword" ? "is-active" : string.Empty)">
+                                        <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
+                                        <span>Zmiana hasła</span>
+                                    </a>
+                                </nav>
+                            </div>
+                        </div>
+
+                        <div class="parchment-roll parchment-roll-bottom" aria-hidden="true"></div>
+                    </div>
+                </aside>
+
+                <main role="main" class="app-board">
+                    <div class="greek-meander-bar" aria-hidden="true"></div>
+                    <div class="app-board-body">
+                        @RenderBody()
+                    </div>
+                </main>
+            </div>
         </div>
-    </footer>
+    }
+    else
+    {
+        @if (!isLandingPage)
+        {
+            <header>
+                <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom shadow-sm mb-3">
+                    <div class="container-fluid">
+                        <a class="navbar-brand fw-bold"
+                           asp-controller="Home"
+                           asp-action="Index">
+                            OLYMPUS
+                        </a>
+
+                        <div class="navbar-collapse collapse d-sm-inline-flex justify-content-end">
+                            <ul class="navbar-nav">
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark"
+                                       asp-controller="Account"
+                                       asp-action="Register">
+                                        Zarejestruj się
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark"
+                                       asp-controller="Account"
+                                       asp-action="Login">
+                                        Zaloguj się
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </nav>
+            </header>
+        }
+
+        <div class="@(isLandingPage ? "landing-content" : "container")">
+            <main role="main" class="@(isLandingPage ? "landing-main" : "pb-3")">
+                @RenderBody()
+            </main>
+        </div>
+
+        @if (!isLandingPage)
+        {
+            <footer class="border-top footer text-muted">
+                <div class="container">
+                    &copy; 2026 - OLYMPUS
+                </div>
+            </footer>
+        }
+    }
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-
-    <script src="~/js/site.js"
-            asp-append-version="true"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>
