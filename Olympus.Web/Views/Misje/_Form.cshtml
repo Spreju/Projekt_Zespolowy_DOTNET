@@ -1,0 +1,46 @@
+@using Olympus.Core.Entities
+@model Olympus.Web.ViewModels.MisjaFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<input type="hidden" asp-for="Id" />
+
+<div class="mb-3">
+    <label asp-for="Tytul" class="form-label"></label>
+    <input asp-for="Tytul" class="form-control" maxlength="100" />
+    <span asp-validation-for="Tytul" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Opis" class="form-label"></label>
+    <textarea asp-for="Opis" class="form-control" rows="5" maxlength="2000"></textarea>
+    <span asp-validation-for="Opis" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="PoziomTrudnosci" class="form-label"></label>
+        <input asp-for="PoziomTrudnosci" type="number" min="1" max="5" class="form-control" />
+        <span asp-validation-for="PoziomTrudnosci" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label asp-for="Termin" class="form-label"></label>
+        <input asp-for="Termin" type="date" class="form-control" />
+        <span asp-validation-for="Termin" class="text-danger"></span>
+    </div>
+</div>
+
+@* status pokazujemy tylko przy edycji (id wieksze od zera) *@
+@if (Model.Id > 0)
+{
+    <div class="mb-3">
+        <label asp-for="Status" class="form-label"></label>
+        <select asp-for="Status" class="form-select">
+            <option value="@StatusMisji.Aktywna">Aktywna</option>
+            <option value="@StatusMisji.Zakonczona">Zakończona</option>
+        </select>
+        <div class="form-text">Zakończona misja nie może być już przyjęta ani raportowana.</div>
+        <span asp-validation-for="Status" class="text-danger"></span>
+    </div>
+}

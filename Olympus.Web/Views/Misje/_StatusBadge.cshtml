@@ -1,0 +1,10 @@
+@model Olympus.Core.Entities.StatusMisji
+
+@if (Model == Olympus.Core.Entities.StatusMisji.Aktywna)
+{
+    <span class="badge bg-success">Aktywna</span>
+}
+else
+{
+    <span class="badge bg-secondary">Zakończona</span>
+}

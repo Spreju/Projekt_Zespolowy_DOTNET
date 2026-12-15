@@ -1,0 +1,63 @@
+@using Olympus.Core.Entities
+@model IReadOnlyList<MisjaHeros>
+
+@{
+    ViewData["Title"] = "Moje misje";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h2 mb-0">Moje misje</h1>
+    <a asp-action="Index" class="btn btn-outline-primary">Przeglądaj dostępne misje</a>
+</div>
+
+<partial name="_Komunikaty" />
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Nie przyjąłeś jeszcze żadnej misji.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Misja</th>
+                    <th>Zleca</th>
+                    <th>Termin</th>
+                    <th>Przyjęta</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var mh in Model)
+                {
+                    <tr>
+                        <td>@mh.Misja.Tytul</td>
+                        <td>@mh.Misja.Bog.Imie</td>
+                        <td>@(mh.Misja.Termin?.ToString("dd.MM.yyyy") ?? "—")</td>
+                        <td>@mh.DataPrzyjecia.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            @if (mh.Status == StatusRealizacji.Wykonana)
+                            {
+                                <span class="badge bg-success">Wykonana</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">W trakcie</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@mh.MisjaId" class="btn btn-sm btn-outline-secondary">Szczegóły</a>
+                            @if (mh.Status == StatusRealizacji.Przyjeta && mh.Misja.Status == StatusMisji.Aktywna)
+                            {
+                                <a asp-action="Raport" asp-route-id="@mh.MisjaId" class="btn btn-sm btn-outline-primary">Zgłoś wykonanie</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

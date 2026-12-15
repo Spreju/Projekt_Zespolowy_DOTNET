@@ -371,6 +371,10 @@ FodyWeavers.xsd
 
 # Lokalne nadpisania konfiguracji
 appsettings.Local.json
+appsettings.Development.json
+
+# Lokalne pliki wgrywane przez użytkowników (zdjęcia ofiar)
+App_Data/
 
 # Bazy SQLite
 *.db

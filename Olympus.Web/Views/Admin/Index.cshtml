@@ -1,0 +1,44 @@
+@model IEnumerable<Olympus.Web.ViewModels.UzytkownikRolaViewModel>
+@{
+    ViewData["Title"] = "Panel Zeusa - Zarządzanie rolami";
+}
+
+<h2 class="mb-3">Panel Zeusa — Mieszkańcy Olimpu i Świata</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Nazwa wyświetlana</th>
+            <th>E-mail</th>
+            <th>Role</th>
+            <th>Przypisane bóstwo</th>
+            <th>Akcje</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td>@(string.IsNullOrWhiteSpace(u.DisplayName) ? "-" : u.DisplayName)</td>
+                <td>@u.Email</td>
+                <td>
+                    @foreach (var rola in u.Role)
+                    {
+                        <span class="badge bg-primary me-1">@rola</span>
+                    }
+                </td>
+                <td>@(u.PrzypisanyBog ?? "-")</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@u.UserId" class="btn btn-sm btn-outline-primary">
+                        Zarządzaj
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

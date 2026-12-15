@@ -73,6 +73,50 @@
                                 </a>
                             </li>
                         }
+                        @if (User.IsInRole("Mortal"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-controller="Modlitwy"
+                                   asp-action="Index">
+                                    Moje modlitwy
+                                </a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("God") || User.IsInRole("Zeus"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark"
+                                   asp-controller="Modlitwy"
+                                   asp-action="Skrzynka">
+                                    Skrzynka modlitw
+                                </a>
+                            </li>
+                        }
+                        
+                        @* linki do misji *@
+                        @if (User.IsInRole("Hero") || User.IsInRole("God") || User.IsInRole("Zeus"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Misje" asp-action="Index">Misje</a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole("Hero"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Misje" asp-action="Moje">Moje misje</a>
+                            </li>
+                        }
+
+                        @* Zmiana ról kont - tylko Zeus *@
+                        @if (User.IsInRole("Zeus"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Admin" asp-action="Index">Panel Zeusa</a>
+                            </li>
+                        }
                     </ul>
 
                     <ul class="navbar-nav">
@@ -85,9 +129,7 @@
                                 : User.Identity?.Name;
 
                             <li class="nav-item">
-                                <span class="nav-link text-dark">
-                                    Witaj, @displayName!
-                                </span>
+                                <a class="nav-link text-dark" asp-controller="Profile" asp-action="Index">Witaj, @displayName!</a>
                             </li>
 
                             <li class="nav-item">

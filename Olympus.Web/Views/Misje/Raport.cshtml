@@ -1,0 +1,33 @@
+@model Olympus.Web.ViewModels.MisjaRaportViewModel
+
+@{
+    ViewData["Title"] = "Raport z misji";
+}
+
+<h1 class="h2">Raport z misji</h1>
+<p class="text-muted">@Model.MisjaTytul</p>
+<hr />
+
+<div class="row">
+    <div class="col-md-7">
+        <form asp-action="Raport" asp-route-id="@Model.Id" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="MisjaTytul" />
+
+            <div class="mb-3">
+                <label asp-for="Raport" class="form-label"></label>
+                <textarea asp-for="Raport" class="form-control" rows="6" maxlength="2000"></textarea>
+                <span asp-validation-for="Raport" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Zgłoś wykonanie</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Anuluj</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
