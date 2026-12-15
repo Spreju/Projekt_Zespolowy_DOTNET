@@ -99,6 +99,14 @@
                                 <a class="nav-link text-dark" asp-controller="Misje" asp-action="Moje">Moje misje</a>
                             </li>
                         }
+
+                        @* Zmiana ról kont - tylko Zeus *@
+                        @if (User.IsInRole("Zeus"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Admin" asp-action="Index">Panel Zeusa</a>
+                            </li>
+                        }
                     </ul>
 
                     <ul class="navbar-nav">
@@ -111,9 +119,7 @@
                                 : User.Identity?.Name;
 
                             <li class="nav-item">
-                                <span class="nav-link text-dark">
-                                    Witaj, @displayName!
-                                </span>
+                                <a class="nav-link text-dark" asp-controller="Profile" asp-action="Index">Witaj, @displayName!</a>
                             </li>
 
                             <li class="nav-item">

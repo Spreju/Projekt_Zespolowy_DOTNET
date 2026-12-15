@@ -1,0 +1,39 @@
+@model Olympus.Web.ViewModels.ZarzadzajUzytkownikiemViewModel
+@{
+    ViewData["Title"] = "Edycja uprawnień";
+}
+
+<h2 class="mb-3">Uprawnienia: @Model.DisplayName (@Model.Email)</h2>
+
+<form asp-action="Edit" method="post" class="col-md-6">
+    <input type="hidden" asp-for="UserId" />
+
+    <div class="mb-3">
+        <label class="form-label fw-bold">Role w systemie</label>
+        @foreach (var rola in Model.WszystkieRole)
+        {
+            <div class="form-check">
+                <input class="form-check-input"
+                       type="checkbox"
+                       name="WybraneRole"
+                       value="@rola"
+                       id="rola_@rola"
+                       checked="@Model.WybraneRole.Contains(rola)" />
+                <label class="form-check-label" for="rola_@rola">@rola</label>
+            </div>
+        }
+    </div>
+
+    <div class="mb-4">
+        <label asp-for="WybranyBogId" class="form-label fw-bold">Przypisane bóstwo (opcjonalnie)</label>
+        <select asp-for="WybranyBogId" asp-items="Model.DostepniBogowie" class="form-select">
+            <option value="">-- Brak (nie jest bogiem) --</option>
+        </select>
+        <div class="form-text">
+            Wybór bóstwa automatycznie nadaje rolę God i pozwala zlecać misje oraz rozpatrywać modlitwy.
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Zapisz zmiany</button>
+    <a asp-action="Index" class="btn btn-secondary">Anuluj</a>
+</form>
