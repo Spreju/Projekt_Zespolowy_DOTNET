@@ -45,6 +45,12 @@ builder.Services.AddScoped<IMisjaService, MisjaService>();
 builder.Services.AddControllersWithViews();
 builder.Services.AddTransient<IPasswordResetEmailSender,SmtpPasswordResetEmailSender>();
 
+// Moduł Wyroczni – integracja z zewnętrznym API pogodowym (Open-Meteo)
+builder.Services.AddHttpClient<IOracleService, OracleService>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
+
 var app = builder.Build();
 
 // Role, bóstwa oraz konta systemowe (operacje idempotentne)
