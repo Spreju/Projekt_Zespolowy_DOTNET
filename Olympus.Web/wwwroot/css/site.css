@@ -1,31 +1,1306 @@
 html {
-  font-size: 14px;
+    font-size: 14px;
+    position: relative;
+    min-height: 100%;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+    html {
+        font-size: 16px;
+    }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
 }
 
 body {
-  margin-bottom: 60px;
+    margin-bottom: 60px;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+.form-floating > .form-control-plaintext::placeholder,
+.form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.form-floating > .form-control-plaintext:focus::placeholder,
+.form-floating > .form-control:focus::placeholder {
+    text-align: start;
+}
+
+/* =========================================================
+   EKRAN POWITALNY ORAZ LOGOWANIE / REJESTRACJA
+   ========================================================= */
+body.landing-layout {
+    min-height: 100vh;
+    min-height: 100svh;
+    margin: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: #0d1522;
+}
+
+.landing-content,
+.landing-main {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+.welcome-screen {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow-x: hidden;
+    padding: 3.5rem 1.25rem 4rem;
+    color: #f7edd9;
+    background: #0d1522;
+}
+
+/* Kompaktowe dopasowanie ekranu logowania i rejestracji do 100% wysokości okna */
+.welcome-screen.welcome-screen-static {
+    padding: 1.25rem 1.25rem 1.35rem;
+}
+
+.welcome-backdrop,
+.welcome-shade {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+}
+
+.welcome-backdrop {
+    z-index: 0;
+    overflow: hidden;
+    background: #0d1522;
+}
+
+.welcome-bg-layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    transform: scale(1.02);
+    transition: opacity 1.8s ease-in-out, transform 8s ease-out;
+    will-change: opacity;
+}
+
+.welcome-bg-layer[data-phase="dawn"] {
+    background-image: url("/images/olympus-dawn.jpg");
+}
+
+.welcome-bg-layer[data-phase="day"] {
+    background-image: url("/images/olympus-day.jpg");
+}
+
+.welcome-bg-layer[data-phase="evening"] {
+    background-image: url("/images/olympus-evening.jpg");
+}
+
+.welcome-bg-layer[data-phase="night"] {
+    background-image: url("/images/olympus-night.jpg");
+}
+
+.welcome-bg-layer.is-active {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.welcome-shade {
+    z-index: 1;
+    background:
+        radial-gradient(ellipse at center, rgba(10, 16, 26, 0.14) 0%, rgba(8, 13, 22, 0.52) 100%),
+        linear-gradient(180deg, rgba(7, 12, 20, 0.42) 0%, rgba(7, 12, 20, 0.12) 45%, rgba(7, 12, 20, 0.55) 100%);
+}
+
+.welcome-stage {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(100%, 52rem);
+    text-align: center;
+}
+
+.welcome-overline,
+.welcome-footnote {
+    margin: 0;
+    color: rgba(255, 243, 219, 0.92);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+}
+
+.welcome-overline {
+    margin-bottom: 1.15rem;
+    animation: small-fade-in 0.8s 0.1s both;
+}
+
+.welcome-screen-static .welcome-overline {
+    margin-bottom: 0.6rem;
+}
+
+/* =========================================================
+   PERGAMIN Z TEKSTURĄ I DOPASOWANYMI WAŁKAMI
+   ========================================================= */
+.parchment {
+    --roll-height: clamp(1.45rem, 3.4vw, 2rem);
+    --roll-half: calc(var(--roll-height) / 2);
+
+    position: relative;
+    width: min(100%, 42rem);
+    color: #2f1c0e;
+    filter: drop-shadow(0 1.8rem 2.5rem rgba(0, 0, 0, 0.62));
+}
+
+.parchment.parchment-auth {
+    --roll-height: clamp(1.2rem, 2.5vw, 1.6rem);
+    width: min(100%, 36.5rem);
+}
+
+.parchment-sheet {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    margin-top: var(--roll-half);
+    margin-bottom: var(--roll-half);
+    background-color: transparent;
+    background-image: url("/images/parchment-texture.png");
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-size: 100% 112%;
+    clip-path: inset(0 0 100% 0);
+    animation: parchment-unroll 2s cubic-bezier(0.2, 0.72, 0.22, 1) 0.25s forwards;
+}
+
+.parchment-sheet::before {
+    position: absolute;
+    inset: 10% 12%;
+    z-index: 0;
+    border-radius: 46%;
+    background: radial-gradient(
+        ellipse at center,
+        rgba(248, 232, 196, 0.64) 0%,
+        rgba(241, 219, 174, 0.38) 58%,
+        rgba(241, 219, 174, 0) 84%
+    );
+    filter: blur(10px);
+    pointer-events: none;
+    content: "";
+}
+
+.parchment-content {
+    position: relative;
+    z-index: 1;
+    padding: clamp(3rem, 5.5vw, 3.9rem) clamp(3rem, 8vw, 4.8rem) clamp(2.7rem, 5vw, 3.5rem);
+    opacity: 0;
+    transform: translateY(-0.5rem);
+    animation: parchment-content-appear 0.85s ease-out 0.95s forwards;
+}
+
+.parchment-auth .parchment-content {
+    padding: clamp(1.55rem, 2.8vh, 2.1rem) clamp(2.2rem, 6vw, 3.8rem) clamp(1.4rem, 2.5vh, 1.95rem);
+}
+
+.parchment-roll {
+    position: absolute;
+    left: 5%;
+    width: 90%;
+    height: var(--roll-height);
+    border: 1px solid #4a2910;
+    border-radius: 50% / 36%;
+    background:
+        linear-gradient(90deg,
+            rgba(68, 36, 12, 0.72) 0%,
+            rgba(120, 68, 25, 0.18) 12%,
+            transparent 26%,
+            transparent 74%,
+            rgba(120, 68, 25, 0.18) 88%,
+            rgba(68, 36, 12, 0.72) 100%),
+        linear-gradient(180deg,
+            #edd29c 0%,
+            #c68d49 14%,
+            #e4c182 30%,
+            #8d5723 50%,
+            #ba813e 68%,
+            #e8c98f 86%,
+            #5b3314 100%);
+    box-shadow:
+        inset 0 2px 3px rgba(255, 244, 214, 0.62),
+        inset 0 -3px 5px rgba(56, 29, 10, 0.62),
+        0 6px 12px rgba(32, 17, 6, 0.55);
+}
+
+.parchment-roll::before {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='60' filter='url(%23n)' opacity='0.14'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    content: "";
+}
+
+.parchment-roll::after {
+    position: absolute;
+    inset: 20% 1.4%;
+    border-top: 1px solid rgba(255, 241, 206, 0.42);
+    border-bottom: 1px solid rgba(66, 35, 12, 0.45);
+    border-radius: 50%;
+    pointer-events: none;
+    content: "";
+}
+
+.parchment-roll-top {
+    top: 0;
+    z-index: 4;
+}
+
+.parchment-roll-bottom {
+    top: var(--roll-half);
+    z-index: 3;
+    transform: translateY(-50%);
+    animation: parchment-roll-down 2s cubic-bezier(0.2, 0.72, 0.22, 1) 0.25s forwards;
+}
+
+.welcome-greeting {
+    margin: 0 0 0.45rem;
+    color: #543316;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.08rem, 2.3vw, 1.38rem);
+    font-style: italic;
+    font-weight: 600;
+    text-shadow:
+        0 1px 1px rgba(255, 246, 224, 0.9),
+        0 0 12px rgba(246, 226, 184, 0.85);
+}
+
+.parchment-auth .welcome-greeting {
+    margin-bottom: 0.25rem;
+    font-size: clamp(0.95rem, 1.8vw, 1.15rem);
+}
+
+.welcome-stage h1 {
+    margin: 0;
+    color: #2b180a;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(2.65rem, 7.8vw, 4.65rem);
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    line-height: 1.08;
+    text-shadow:
+        0 1px 0 rgba(255, 246, 224, 0.75),
+        0 2px 14px rgba(245, 224, 180, 0.7);
+}
+
+.welcome-stage h1.olympus-auth-title {
+    font-size: clamp(1.7rem, 4vw, 2.4rem);
+    letter-spacing: 0.1em;
+}
+
+.welcome-ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    width: min(15rem, 65%);
+    margin: 0.9rem auto 1.1rem;
+}
+
+.parchment-auth .welcome-ornament {
+    margin: 0.5rem auto 0.7rem;
+}
+
+.welcome-ornament > span:not(.welcome-ornament-diamond) {
+    flex: 1;
+    height: 1px;
+    background: rgba(78, 46, 19, 0.68);
+    box-shadow: 0 1px 0 rgba(255, 245, 220, 0.5);
+}
+
+.welcome-ornament-diamond {
+    width: 0.45rem;
+    height: 0.45rem;
+    border: 1px solid #633b19;
+    transform: rotate(45deg);
+}
+
+.welcome-description {
+    max-width: 31rem;
+    margin: 0 auto;
+    color: #36200f;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(0.98rem, 2.1vw, 1.12rem);
+    font-weight: 500;
+    line-height: 1.65;
+    text-shadow:
+        0 1px 1px rgba(255, 246, 224, 0.92),
+        0 0 14px rgba(245, 224, 182, 0.9);
+}
+
+.welcome-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.9rem;
+    margin-top: 1.8rem;
+    animation: actions-appear 0.75s ease-out 1.65s both;
+}
+
+.welcome-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 9.75rem;
+    min-height: 3.05rem;
+    padding: 0.68rem 1.35rem;
+    border: 1px solid #523114;
+    border-radius: 3px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.025em;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(46, 25, 9, 0.22);
+    transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.welcome-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(46, 25, 9, 0.34);
+}
+
+.welcome-button:focus-visible,
+.welcome-skip:focus-visible {
+    outline: 3px solid #fff2ce;
+    outline-offset: 4px;
+}
+
+.welcome-button-primary {
+    color: #fbf0d9;
+    background: #5c3718;
+}
+
+.welcome-button-primary:hover {
+    color: #fff7e9;
+    background: #462810;
+}
+
+.welcome-button-secondary {
+    color: #3b220e;
+    background: rgba(250, 236, 206, 0.78);
+}
+
+.welcome-button-secondary:hover {
+    color: #2b180a;
+    background: rgba(253, 244, 224, 0.94);
+}
+
+/* =========================================================
+   FORMULARZE LOGOWANIA I REJESTRACJI NA PERGAMINIE
+   ========================================================= */
+.olympus-auth-form {
+    max-width: 23.5rem;
+    margin: 0.2rem auto 0;
+    text-align: left;
+}
+
+.olympus-field {
+    margin-bottom: 0.52rem;
+}
+
+.olympus-label {
+    display: block;
+    margin-bottom: 0.16rem;
+    color: #36200f;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-shadow: 0 1px 0 rgba(255, 246, 224, 0.85);
+}
+
+.olympus-input {
+    display: block;
+    width: 100%;
+    padding: 0.42rem 0.74rem;
+    border: 1px solid rgba(92, 55, 24, 0.62);
+    border-radius: 3px;
+    color: #2b180a;
+    background: rgba(252, 243, 221, 0.78);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.9rem;
+    box-shadow: inset 0 1px 3px rgba(56, 29, 10, 0.14);
+    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.olympus-input::placeholder {
+    color: rgba(84, 51, 22, 0.55);
+    font-style: italic;
+}
+
+.olympus-input:focus {
+    outline: none;
+    border-color: #5c3718;
+    background: rgba(255, 250, 238, 0.96);
+    box-shadow:
+        inset 0 1px 2px rgba(56, 29, 10, 0.08),
+        0 0 0 3px rgba(186, 129, 62, 0.34);
+}
+
+.olympus-form-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin: 0.25rem 0 0.75rem;
+}
+
+.olympus-checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+    color: #3b220e;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.84rem;
+    cursor: pointer;
+    user-select: none;
+    text-shadow: 0 1px 0 rgba(255, 246, 224, 0.85);
+}
+
+.olympus-checkbox-input {
+    width: 0.95rem;
+    height: 0.95rem;
+    accent-color: #5c3718;
+    cursor: pointer;
+}
+
+.olympus-auth-submit {
+    margin-top: 0.65rem;
+}
+
+.olympus-submit-btn {
+    width: 100%;
+    min-height: 2.55rem;
+    padding: 0.48rem 1.2rem;
+    font-size: 0.94rem;
+}
+
+.olympus-auth-links {
+    margin-top: 0.65rem;
+    text-align: center;
+}
+
+.olympus-switch-text {
+    margin: 0 0 0.25rem;
+    color: #3b220e;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.86rem;
+    text-shadow: 0 1px 0 rgba(255, 246, 224, 0.85);
+}
+
+.olympus-link {
+    color: #5c3718;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 150ms ease;
+}
+
+.olympus-link:hover {
+    color: #2b180a;
+}
+
+.olympus-link-subtle {
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.olympus-back-link {
+    display: inline-block;
+    color: #633b19;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.8rem;
+    text-decoration: none;
+    text-shadow: 0 1px 0 rgba(255, 246, 224, 0.85);
+    transition: color 150ms ease;
+}
+
+.olympus-back-link:hover {
+    color: #2b180a;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.olympus-field-error {
+    display: block;
+    margin-top: 0.15rem;
+    color: #8a1c14;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-shadow: 0 1px 0 rgba(255, 246, 224, 0.85);
+}
+
+.olympus-validation-summary {
+    color: #8a1c14;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.84rem;
+    font-weight: 700;
+}
+
+.olympus-validation-summary:not(:empty) {
+    margin-bottom: 0.65rem;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid rgba(138, 28, 20, 0.45);
+    border-radius: 3px;
+    background: rgba(255, 232, 226, 0.82);
+}
+
+.olympus-validation-summary ul {
+    margin: 0;
+    padding-left: 1.15rem;
+}
+
+.olympus-alert {
+    margin-bottom: 0.65rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 3px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.olympus-alert-success {
+    border: 1px solid rgba(63, 94, 34, 0.5);
+    color: #263b12;
+    background: rgba(235, 245, 218, 0.86);
+}
+
+.welcome-footnote {
+    margin-top: 1.25rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.24em;
+    animation: small-fade-in 0.8s 2s both;
+}
+
+.welcome-screen-static .welcome-footnote {
+    margin-top: 0.65rem;
+}
+
+.welcome-skip {
+    position: fixed;
+    z-index: 3;
+    right: 1.25rem;
+    bottom: 1.15rem;
+    padding: 0.45rem 0.75rem;
+    border: 1px solid rgba(255, 239, 211, 0.38);
+    border-radius: 3px;
+    color: rgba(255, 246, 228, 0.9);
+    background: rgba(8, 15, 25, 0.35);
+    font-size: 0.8rem;
+    cursor: pointer;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 320ms ease, visibility 320ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.welcome-skip:hover {
+    color: #fff;
+    background: rgba(8, 15, 25, 0.62);
+}
+
+.welcome-skip.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.welcome-screen.intro-skipped .parchment-sheet,
+.welcome-screen.welcome-screen-static .parchment-sheet {
+    clip-path: none;
+    animation: none;
+}
+
+.welcome-screen.intro-skipped .parchment-roll-bottom,
+.welcome-screen.welcome-screen-static .parchment-roll-bottom {
+    top: calc(100% - var(--roll-half));
+    transform: translateY(-50%);
+    animation: none;
+}
+
+.welcome-screen.intro-skipped .parchment-content,
+.welcome-screen.intro-skipped .welcome-overline,
+.welcome-screen.intro-skipped .welcome-actions,
+.welcome-screen.intro-skipped .welcome-footnote,
+.welcome-screen.welcome-screen-static .parchment-content,
+.welcome-screen.welcome-screen-static .welcome-overline,
+.welcome-screen.welcome-screen-static .welcome-actions,
+.welcome-screen.welcome-screen-static .welcome-footnote {
+    opacity: 1;
+    transform: none;
+    animation: none;
+}
+
+/* =========================================================
+   WIDOK ZALOGOWANEGO UŻYTKOWNIKA (BOCZNY ZWÓJ + DUŻY PERGAMIN)
+   ========================================================= */
+body.olympus-app-body {
+    min-height: 100vh;
+    min-height: 100svh;
+    margin: 0;
+    overflow-x: hidden;
+    background: #0d1522;
+}
+
+.olympus-app-shell {
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 0.85rem 1.25rem 1.1rem;
+    color: #2b180a;
+}
+
+.app-logout-form {
+    position: fixed;
+    top: 0.75rem;
+    right: 1.25rem;
+    z-index: 20;
+    margin: 0;
+}
+
+.app-logout-btn {
+    padding: 0.34rem 0.85rem;
+    border: 1px solid #9c6a34;
+    border-radius: 3px;
+    color: #f7edd9;
+    background: linear-gradient(180deg, rgba(64, 37, 15, 0.92) 0%, rgba(34, 19, 8, 0.96) 100%);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 232, 184, 0.25),
+        0 4px 12px rgba(0, 0, 0, 0.55);
+    cursor: pointer;
+    transition: transform 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.app-logout-btn:hover {
+    color: #fff8ea;
+    border-color: #c88f4c;
+    background: linear-gradient(180deg, rgba(84, 49, 20, 0.95) 0%, rgba(46, 26, 11, 0.98) 100%);
+    transform: translateY(-1px);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 238, 200, 0.35),
+        0 6px 16px rgba(0, 0, 0, 0.65);
+}
+
+.app-layout-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+    align-items: start;
+    gap: 1.15rem;
+    max-width: 72rem;
+    margin: 0 auto;
+}
+
+/* =========================================================
+   LEWY ZWÓJ NAWIGACYJNY
+   ========================================================= */
+.app-sidebar {
+    position: sticky;
+    top: 0.85rem;
+}
+
+.sidebar-parchment {
+    --roll-height: 1.45rem;
+    --roll-half: calc(var(--roll-height) / 2);
+    --roll-inset: calc(var(--roll-height) * 0.62);
+    width: 100%;
+    filter: drop-shadow(0 1rem 1.6rem rgba(0, 0, 0, 0.65));
+}
+
+.sidebar-parchment .parchment-roll {
+    left: 2%;
+    width: 96%;
+    border-radius: 12px / 50%;
+    animation: none;
+}
+
+.sidebar-parchment .parchment-roll-top {
+    top: 0;
+    z-index: 4;
+}
+
+.sidebar-parchment .parchment-roll-bottom {
+    top: auto;
+    bottom: 0;
+    z-index: 4;
+    transform: none;
+    animation: none;
+}
+
+.sidebar-sheet {
+    min-height: calc(100vh - 3rem);
+    min-height: calc(100svh - 3rem);
+    margin-top: var(--roll-inset);
+    margin-bottom: var(--roll-inset);
+    display: flex;
+    flex-direction: column;
+    background-size: 100% 100%;
+    clip-path: none;
+    animation: none;
+}
+
+.sidebar-sheet::before {
+    content: none;
+}
+
+.sidebar-content {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 2.25rem 1.15rem 2.2rem;
+}
+
+.sidebar-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    padding: 0.25rem 0.4rem 0.2rem;
+    color: #2b180a;
+    background: transparent;
+    border: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-align: center;
+    text-decoration: none;
+    text-shadow: 0 1px 0 rgba(255, 246, 224, 0.72);
+    transition: none;
+    transform: none;
+}
+
+.sidebar-brand:hover {
+    color: #4a2910;
+    transform: none;
+}
+
+.sidebar-brand-ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    width: 82%;
+    margin-top: 0.45rem;
+}
+
+.sidebar-brand-ornament > span:not(.welcome-ornament-diamond) {
+    flex: 1;
+    height: 1px;
+    background: rgba(78, 46, 19, 0.65);
+    box-shadow: 0 1px 0 rgba(255, 245, 220, 0.5);
+}
+
+.sidebar-brand-ornament .welcome-ornament-diamond {
+    flex-shrink: 0;
+    width: 0.36rem;
+    height: 0.36rem;
+}
+
+.sidebar-divider {
+    width: 100%;
+    height: 1px;
+    margin: 0.4rem 0;
+    background: linear-gradient(90deg, transparent, rgba(74, 41, 16, 0.42), transparent);
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.sidebar-nav + .sidebar-nav {
+    margin-top: 0.85rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid rgba(74, 41, 16, 0.25);
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.48rem 0.7rem;
+    border-radius: 6px;
+    color: #2b180a;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.93rem;
+    font-weight: 600;
+    text-decoration: none;
+    text-shadow: 0 1px 0 rgba(255, 246, 224, 0.6);
+    transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.sidebar-link:hover {
+    color: #1c0e04;
+    background: rgba(74, 41, 16, 0.13);
+    transform: translateX(3px);
+}
+
+.sidebar-link.is-active,
+.sidebar-link.active,
+.sidebar-link[aria-current="page"] {
+    color: #1c0e04;
+    background: rgba(74, 41, 16, 0.2);
+    box-shadow: inset 3px 0 0 #5c3212;
+}
+
+.sidebar-chevron {
+    font-weight: 700;
+    opacity: 0.82;
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(74, 41, 16, 0.25);
+}
+
+.sidebar-logout {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid rgba(74, 41, 16, 0.45);
+    border-radius: 6px;
+    background: rgba(74, 41, 16, 0.12);
+    color: #2b180a;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.sidebar-logout:hover {
+    background: rgba(74, 41, 16, 0.24);
+    border-color: rgba(74, 41, 16, 0.7);
+}
+
+/* =========================================================
+   PRAWY SZEROKI PERGAMIN
+   ========================================================= */
+.app-board {
+    position: relative;
+    isolation: isolate;
+    min-height: calc(100vh - 1.95rem);
+    min-height: calc(100svh - 1.95rem);
+    padding: clamp(3.15rem, 4.8vw, 4rem) clamp(2.35rem, 4.2vw, 3.5rem) clamp(2.5rem, 3.8vw, 3.2rem);
+    filter: drop-shadow(0 1.2rem 2rem rgba(0, 0, 0, 0.7));
+}
+
+.app-board::before {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-color: transparent;
+    background-image: url("/images/parchment-board.png");
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    pointer-events: none;
+    content: "";
+}
+
+.app-board-body {
+    position: relative;
+    z-index: 1;
+}
+
+.greek-meander-bar {
+    width: 100%;
+    height: 0.88rem;
+    margin-bottom: 1rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='16' viewBox='0 0 24 16'%3E%3Cpath d='M0 1.2H24M0 14.8H24M0 11.5H9V4.2H20.5V9.8H14V7H17M12 14.8V11.5H24' fill='none' stroke='%232b180a' stroke-width='1.55' stroke-linecap='square'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-position: left center;
+    background-size: 1.3rem 0.85rem;
+    opacity: 0.9;
+}
+
+/* =========================================================
+   PULPIT PO ZALOGOWANIU (HOME / INDEX)
+   ========================================================= */
+.dashboard-header {
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.dashboard-kicker {
+    margin: 0 0 0.15rem;
+    color: #543316;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.92rem;
+    font-style: italic;
+    font-weight: 600;
+    text-shadow: 0 1px 0 rgba(255, 246, 224, 0.75);
+}
+
+.dashboard-title {
+    margin: 0 0 0.3rem;
+    color: #2b180a;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+    font-weight: 700;
+    line-height: 1.16;
+    text-shadow: 0 1px 0 rgba(255, 246, 224, 0.75);
+}
+
+.dashboard-subtitle {
+    margin: 0;
+    color: #4a2c14;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.85rem;
+    text-shadow: 0 1px 0 rgba(255, 246, 224, 0.75);
+}
+
+.dashboard-stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.65rem;
+}
+
+.dashboard-stat-pill {
+    padding: 0.24rem 0.65rem;
+    border: 1px solid rgba(72, 41, 16, 0.68);
+    border-radius: 3px;
+    background: transparent;
+    color: #36200f;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.78rem;
+}
+
+.dashboard-stat-value {
+    color: #2b180a;
+    margin-left: 0.2rem;
+}
+
+.dashboard-divider {
+    margin: 0.85rem 0 0;
+    border: 0;
+    border-top: 1px solid rgba(92, 55, 24, 0.42);
+}
+
+.dashboard-section-title {
+    margin: 0 0 0.65rem;
+    color: #2b180a;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-shadow: 0 1px 0 rgba(255, 246, 224, 0.75);
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+}
+
+.dashboard-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0.75rem 0.95rem;
+    border: 1px solid rgba(72, 41, 16, 0.68);
+    border-radius: 3px;
+    color: #2b180a;
+    background: transparent;
+    text-decoration: none;
+    box-shadow: inset 0 0 0 1px rgba(255, 246, 224, 0.22);
+    transition: transform 160ms ease, background-color 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.dashboard-card:hover {
+    color: #2b180a;
+    border-color: #3b220e;
+    background: rgba(92, 55, 24, 0.08);
+    transform: translateY(-1px);
+    box-shadow: inset 0 0 0 1px rgba(255, 246, 224, 0.32), 0 4px 10px rgba(46, 25, 9, 0.14);
+}
+
+.dashboard-card-icon {
+    display: inline-flex;
+    width: 1.2rem;
+    height: 1.2rem;
+    margin-bottom: 0.32rem;
+    color: #3b220e;
+}
+
+.dashboard-card-icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.dashboard-card-title {
+    color: #2b180a;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.94rem;
+    font-weight: 700;
+    line-height: 1.22;
+}
+
+.dashboard-card-desc {
+    margin-top: 0.12rem;
+    color: #4a2c14;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 0.79rem;
+    line-height: 1.32;
+}
+
+/* Dolny fryz z górnym i dolnym wzorem meandra */
+.olympus-frieze-section {
+    margin-top: 1.05rem;
+}
+
+.olympus-frieze-section .greek-meander-bar {
+    margin: 0;
+}
+
+.olympus-frieze-wrap {
+    margin: 0.22rem 0;
+    overflow: hidden;
+}
+
+.olympus-frieze-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 6.2rem;
+    object-fit: cover;
+    object-position: center center;
+}
+
+/* =========================================================
+   DOPASOWANIE TABEL I FORMULARZY PODSTRON DO PERGAMINU
+   ========================================================= */
+.app-board-body h1,
+.app-board-body h2,
+.app-board-body h3,
+.app-board-body h4 {
+    color: #2b180a;
+    font-family: Georgia, "Times New Roman", serif;
+}
+
+.app-board-body .table {
+    --bs-table-bg: rgba(251, 240, 217, 0.68);
+    --bs-table-striped-bg: rgba(235, 212, 168, 0.58);
+    --bs-table-hover-bg: rgba(255, 248, 232, 0.88);
+    --bs-table-color: #2b180a;
+    --bs-table-border-color: rgba(92, 55, 24, 0.35);
+}
+
+.app-board-body .card {
+    border-color: rgba(92, 55, 24, 0.45);
+    background-color: rgba(251, 240, 217, 0.8);
+    color: #2b180a;
+}
+
+.app-board-body .card-header {
+    border-bottom-color: rgba(92, 55, 24, 0.32);
+    background-color: rgba(226, 198, 146, 0.65);
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700;
+}
+
+.app-board-body .form-control,
+.app-board-body .form-select {
+    border-color: rgba(92, 55, 24, 0.55);
+    background-color: rgba(255, 250, 238, 0.88);
+    color: #2b180a;
+}
+
+.app-board-body .btn-primary {
+    border-color: #462810;
+    background-color: #5c3718;
+    color: #fbf0d9;
+}
+
+.app-board-body .btn-primary:hover {
+    border-color: #2b180a;
+    background-color: #462810;
+    color: #fff7e9;
+}
+
+.app-board-body .text-muted {
+    color: #5a381b !important;
+}
+
+/* =========================================================
+   ANIMACJE I RESPONSYWNOŚĆ
+   ========================================================= */
+@keyframes parchment-unroll {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes parchment-roll-down {
+    from { top: var(--roll-half); transform: translateY(-50%); }
+    to { top: calc(100% - var(--roll-half)); transform: translateY(-50%); }
+}
+
+@keyframes parchment-content-appear {
+    from { opacity: 0; transform: translateY(-0.5rem); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes actions-appear {
+    from { opacity: 0; transform: translateY(0.6rem); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes small-fade-in {
+    from { opacity: 0; transform: translateY(0.35rem); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 991.98px) {
+    .app-layout-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .app-sidebar {
+        position: static;
+    }
+
+    .sidebar-sheet {
+        min-height: auto;
+    }
+
+    .sidebar-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+    }
+
+    .sidebar-footer {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .app-logout-form {
+        position: static;
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 0.65rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .welcome-screen {
+        padding: 3rem 1rem 4rem;
+    }
+
+    .welcome-screen.welcome-screen-static {
+        padding: 1.25rem 0.9rem 1.5rem;
+    }
+
+    .welcome-overline {
+        font-size: 0.55rem;
+        letter-spacing: 0.18em;
+    }
+
+    .parchment-roll {
+        left: 3%;
+        width: 94%;
+    }
+
+    .parchment-content {
+        padding: 2.6rem 2.2rem 2.3rem;
+    }
+
+    .parchment-auth .parchment-content {
+        padding: 1.65rem 1.5rem 1.5rem;
+    }
+
+    .welcome-actions {
+        flex-direction: column;
+        align-items: stretch;
+        margin-top: 1.4rem;
+    }
+
+    .welcome-button {
+        width: 100%;
+    }
+
+    .welcome-footnote {
+        font-size: 0.5rem;
+        letter-spacing: 0.15em;
+    }
+
+    .olympus-app-shell {
+        padding: 0.75rem;
+    }
+
+    .app-board {
+        padding: 2.35rem 1.25rem;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .parchment-sheet {
+        clip-path: none;
+    }
+
+    .parchment-roll-bottom {
+        top: calc(100% - var(--roll-half));
+        transform: translateY(-50%);
+    }
+
+    .parchment-content,
+    .welcome-overline,
+    .welcome-actions,
+    .welcome-footnote {
+        opacity: 1;
+        transform: none;
+    }
 }
