@@ -1,0 +1,46 @@
+@model Olympus.Web.ViewModels.SadDuszyViewModel
+@using Olympus.Core.Entities
+@{
+    ViewData["Title"] = "Sąd Duszy";
+}
+
+<h2 class="mb-3">Trybunał Podziemi — Sąd Duszy: @Model.ImieSmiertelnika</h2>
+
+<div class="card mb-4 col-md-8">
+    <div class="card-body">
+        <h5 class="card-title">Księga Czynów Śmiertelnika</h5>
+        <ul class="mb-0">
+            <li><strong>Poziom pobożności:</strong> @Model.PoziomPoboznosci pkt</li>
+            <li><strong>Złożone modlitwy:</strong> @Model.LiczbaModlitw (wysłuchane: @Model.ZaakceptowaneModlitwy, ukarane: @Model.UkaraneModlitwy)</li>
+        </ul>
+    </div>
+</div>
+
+<form asp-action="Sad" method="post" class="col-md-8">
+    <input type="hidden" asp-for="NicId" />
+    <input type="hidden" asp-for="ImieSmiertelnika" />
+    <input type="hidden" asp-for="PoziomPoboznosci" />
+    <input type="hidden" asp-for="LiczbaModlitw" />
+    <input type="hidden" asp-for="ZaakceptowaneModlitwy" />
+    <input type="hidden" asp-for="UkaraneModlitwy" />
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="mb-3">
+        <label asp-for="Przeznaczenie" class="form-label fw-bold">Werdykt (Przeznaczenie duszy)</label>
+        <select asp-for="Przeznaczenie" class="form-select" asp-items="Html.GetEnumSelectList<PrzeznaczenieDuszy>()"></select>
+        <span asp-validation-for="Przeznaczenie" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="UzasadnienieWyroku" class="form-label fw-bold">Uzasadnienie wyroku</label>
+        <textarea asp-for="UzasadnienieWyroku" rows="4" class="form-control" placeholder="Wpisz uzasadnienie decyzji trybunału Hadesa..."></textarea>
+        <span asp-validation-for="UzasadnienieWyroku" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Zatwierdź wyrok</button>
+    <a asp-action="Index" class="btn btn-secondary">Anuluj</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,8 +1,448 @@
-﻿@{
-    ViewData["Title"] = "TESTOWA";
+@using Microsoft.EntityFrameworkCore
+@using Olympus.Core.Entities
+@using Olympus.Data.Data
+@using Olympus.Data.Identity
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> UserManager
+@inject ApplicationDbContext DbContext
+
+@{
+    ViewData["Title"] = "OLYMPUS";
+
+    var showWelcomeScreen = User.Identity?.IsAuthenticated != true;
+    ViewData["IsLandingPage"] = showWelcomeScreen;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@if (showWelcomeScreen)
+{
+    <section class="welcome-screen" id="welcomeScreen" aria-labelledby="welcomeTitle">
+        <div class="welcome-backdrop" aria-hidden="true">
+            <div class="welcome-bg-layer" data-phase="dawn"></div>
+            <div class="welcome-bg-layer" data-phase="day"></div>
+            <div class="welcome-bg-layer" data-phase="evening"></div>
+            <div class="welcome-bg-layer" data-phase="night"></div>
+        </div>
+
+        <div class="welcome-shade" aria-hidden="true"></div>
+
+        <div class="welcome-stage">
+            <p class="welcome-overline">ŚWIAT BOGÓW I ŚMIERTELNIKÓW</p>
+
+            <div class="parchment" id="welcomeParchment">
+                <div class="parchment-roll parchment-roll-top" aria-hidden="true"></div>
+
+                <div class="parchment-sheet">
+                    <div class="parchment-content">
+                        <p class="welcome-greeting">Witaj, wędrowcze</p>
+                        <h1 id="welcomeTitle">OLYMPUS</h1>
+                        <div class="welcome-ornament" aria-hidden="true">
+                            <span></span>
+                            <span class="welcome-ornament-diamond"></span>
+                            <span></span>
+                        </div>
+                        <p class="welcome-description">
+                            Wejdź do świata, w którym splatają się losy bogów i śmiertelników.
+                            Składaj modlitwy, zarządzaj misjami i poznawaj wyroki Olimpu.
+                        </p>
+
+                        <div class="welcome-actions">
+                            <a asp-controller="Account"
+                               asp-action="Login"
+                               class="welcome-button welcome-button-secondary">
+                                Zaloguj się
+                            </a>
+                            <a asp-controller="Account"
+                               asp-action="Register"
+                               class="welcome-button welcome-button-primary">
+                                Zarejestruj się
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="parchment-roll parchment-roll-bottom" aria-hidden="true"></div>
+            </div>
+
+            <p class="welcome-footnote" id="welcomeFootnote">LOS ŚWIATA JEST W TWOICH RĘKACH</p>
+        </div>
+
+        <button type="button" class="welcome-skip" id="skipWelcomeAnimation">
+            Pomiń animację
+        </button>
+    </section>
+}
+else
+{
+    var currentUser = await UserManager.GetUserAsync(User);
+    var userId = currentUser?.Id ?? string.Empty;
+    var displayName = !string.IsNullOrWhiteSpace(currentUser?.DisplayName)
+        ? currentUser.DisplayName
+        : User.Identity?.Name ?? "Wędrowcze";
+
+    var isZeus = User.IsInRole("Zeus");
+    var isGod = User.IsInRole("God");
+    var isHero = User.IsInRole("Hero");
+    var isHades = User.IsInRole("Hades");
+    var isOracle = User.IsInRole("Oracle");
+    var isMortal = User.IsInRole("Mortal");
+
+    var roleLabels = new List<string>();
+    if (isZeus) roleLabels.Add("Zeus (Admin)");
+    else if (isGod) roleLabels.Add("Bóg");
+    if (isHero) roleLabels.Add("Heros");
+    if (isHades) roleLabels.Add("Hades");
+    if (isOracle) roleLabels.Add("Wyrocznia");
+    if (isMortal) roleLabels.Add("Śmiertelnik");
+    var roleSummary = roleLabels.Count > 0 ? string.Join(" • ", roleLabels) : "Mieszkaniec Olimpu";
+
+    var stats = new List<(string Label, string Value)>();
+
+    if (isZeus)
+    {
+        var oczekujace = await DbContext.Modlitwy.AsNoTracking().CountAsync(m => m.Status == StatusModlitwy.Oczekujaca);
+        var aktywneMisje = await DbContext.Misje.AsNoTracking().CountAsync(m => m.Status == StatusMisji.Aktywna);
+        var uzytkownicy = await DbContext.Users.AsNoTracking().CountAsync();
+        stats.Add(("Oczekujące modlitwy", oczekujace.ToString()));
+        stats.Add(("Aktywne misje", aktywneMisje.ToString()));
+        stats.Add(("Mieszkańcy systemu", uzytkownicy.ToString()));
+    }
+    else if (isGod)
+    {
+        var bog = await DbContext.Bogowie.AsNoTracking().FirstOrDefaultAsync(b => b.UserId == userId);
+        var oczekujace = await DbContext.Modlitwy.AsNoTracking()
+            .CountAsync(m => m.Status == StatusModlitwy.Oczekujaca && m.Bog.UserId == userId);
+        var mojeMisje = await DbContext.Misje.AsNoTracking()
+            .CountAsync(m => m.Status == StatusMisji.Aktywna && m.Bog.UserId == userId);
+
+        stats.Add(("Domena", bog != null ? $"{bog.Imie} ({bog.Domena})" : "Nieprzypisana"));
+        stats.Add(("Modlitwy do rozpatrzenia", oczekujace.ToString()));
+        stats.Add(("Aktywne misje", mojeMisje.ToString()));
+    }
+
+    if (isHero)
+    {
+        var dostepne = await DbContext.Misje.AsNoTracking().CountAsync(m => m.Status == StatusMisji.Aktywna);
+        var moje = await DbContext.MisjeHerosow.AsNoTracking()
+            .Where(mh => mh.Heros.UserId == userId)
+            .ToListAsync();
+        stats.Add(("Dostępne misje", dostepne.ToString()));
+        stats.Add(("W trakcie", moje.Count(x => x.Status == StatusRealizacji.Przyjeta).ToString()));
+        stats.Add(("Ukończone wyprawy", moje.Count(x => x.Status == StatusRealizacji.Wykonana).ToString()));
+    }
+
+    if (isHades && !isZeus)
+    {
+        var smiertelnicy = await DbContext.Smiertelnicy.AsNoTracking().CountAsync();
+        stats.Add(("Królestwo", "Podziemia i Tartar"));
+        stats.Add(("Rejestr śmiertelników", smiertelnicy.ToString()));
+        stats.Add(("Dokumenty sądu", "Akt Życia (PDF)"));
+    }
+
+    if (isOracle && !isZeus && !isGod)
+    {
+        stats.Add(("Świątynia", "Wyrocznia Delficka"));
+        stats.Add(("Źródło znaków", "Open-Meteo API"));
+        stats.Add(("Zadanie", "Monitor Równowagi Świata"));
+    }
+
+    if (isMortal)
+    {
+        var smiertelnik = await DbContext.Smiertelnicy.AsNoTracking().FirstOrDefaultAsync(s => s.UserId == userId);
+        var mojeModlitwy = await DbContext.Modlitwy.AsNoTracking()
+            .Where(m => m.Smiertelnik.UserId == userId)
+            .ToListAsync();
+
+        stats.Add(("Poziom pobożności", (smiertelnik?.PoziomPoboznosci ?? 0).ToString()));
+        stats.Add(("Oczekujące modlitwy", mojeModlitwy.Count(m => m.Status == StatusModlitwy.Oczekujaca).ToString()));
+        stats.Add(("Wysłuchane przez bogów", mojeModlitwy.Count(m => m.Status == StatusModlitwy.Zaakceptowana).ToString()));
+    }
+
+    <div class="dashboard-view">
+        <header class="dashboard-header">
+            <p class="dashboard-kicker">Witaj na Olimpie</p>
+            <h1 class="dashboard-title">Niech bogowie będą ci przychylni</h1>
+            <p class="dashboard-subtitle">
+                Witaj ponownie, <strong>@displayName</strong> &bull; @roleSummary
+            </p>
+
+            @if (stats.Count > 0)
+            {
+                <div class="dashboard-stats">
+                    @foreach (var stat in stats)
+                    {
+                        <div class="dashboard-stat-pill">
+                            <span class="dashboard-stat-label">@stat.Label:</span>
+                            <strong class="dashboard-stat-value">@stat.Value</strong>
+                        </div>
+                    }
+                </div>
+            }
+
+            <hr class="dashboard-divider" />
+        </header>
+
+        <section aria-labelledby="dashboardActionsHeading">
+            <h2 id="dashboardActionsHeading" class="dashboard-section-title">Twój obszar działań</h2>
+
+            <div class="dashboard-grid">
+                @if (isZeus)
+                {
+                    <a asp-controller="Admin" asp-action="Index" class="dashboard-card">
+                        <span class="dashboard-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="8" r="4" />
+                                <path d="M5 20a7 7 0 0 1 14 0" />
+                            </svg>
+                        </span>
+                        <span class="dashboard-card-title">Panel Zeusa — Role i Bogowie</span>
+                        <span class="dashboard-card-desc">Zarządzaj rolami użytkowników oraz przypisaniem bóstw</span>
+                    </a>
+
+                    <a asp-controller="Modlitwy" asp-action="Skrzynka" class="dashboard-card">
+                        <span class="dashboard-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M8 3h10a2 2 0 0 1 2 2v12a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h1z" />
+                                <path d="M8 3v12a2 2 0 0 1-2 2" />
+                                <path d="M11 8h5M11 12h5" />
+                            </svg>
+                        </span>
+                        <span class="dashboard-card-title">Wszystkie modlitwy i ofiary</span>
+                        <span class="dashboard-card-desc">Nadzór nad zgłoszeniami i załącznikami darów śmiertelników</span>
+                    </a>
+
+                    <a asp-controller="Interwencje" asp-action="Index" class="dashboard-card">
+                        <span class="dashboard-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+                            </svg>
+                        </span>
+                        <span class="dashboard-card-title">Interwencje boskie i globalne</span>
+                        <span class="dashboard-card-desc">Zatwierdzaj interwencje globalne i zlecaj zjawiska naturalne</span>
+                    </a>
+
+                    <a asp-controller="Oracle" asp-action="Index" class="dashboard-card">
+                        <span class="dashboard-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 3v18" />
+                                <path d="M5 7h14" />
+                                <path d="M5 7l-3 6h6l-3-6z" />
+                                <path d="M19 7l-3 6h6l-3-6z" />
+                                <path d="M8 21h8" />
+                            </svg>
+                        </span>
+                        <span class="dashboard-card-title">Wyrocznia i Równowaga Świata</span>
+                        <span class="dashboard-card-desc">Odczyty z zewnętrznego API oraz stan harmonii świata</span>
+                    </a>
+                }
+                else if (isGod)
+                {
+                    <a asp-controller="Modlitwy" asp-action="Skrzynka" class="dashboard-card">
+                        <span class="dashboard-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M8 3h10a2 2 0 0 1 2 2v12a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h1z" />
+                                <path d="M8 3v12a2 2 0 0 1-2 2" />
+                                <path d="M11 8h5M11 12h5" />
+                            </svg>
+                        </span>
+                        <span class="dashboard-card-title">Modlitwy i ofiary</span>
+                        <span class="dashboard-card-desc">Akceptuj, odrzucaj modlitwy lub zsyłaj kary śmiertelnikom</span>
+                    </a>
+
+                    <a asp-controller="Misje" asp-action="Index" class="dashboard-card">
+                        <span class="dashboard-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14.5 17.5 3 6V3h3l11.5 11.5" />
+                                <path d="M13 19l6-6" />
+                                <path d="M16 16l4 4" />
+                                <path d="M9.5 17.5 21 6V3h-3L6.5 14.5" />
+                                <path d="M11 19l-6-6" />
+                            </svg>
+                        </span>
+                        <span class="dashboard-card-title">Misje dla herosów</span>
+                        <span class="dashboard-card-desc">Twórz zadania dla herosów i przeglądaj raporty z wypraw</span>
+                    </a>
+
+                    <a asp-controller="Interwencje" asp-action="Index" class="dashboard-card">
+                        <span class="dashboard-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z" />
+                            </svg>
+                        </span>
+                        <span class="dashboard-card-title">Interwencje boskie</span>
+                        <span class="dashboard-card-desc">Zlecaj zjawiska naturalne, błogosławieństwa i kary w regionach</span>
+                    </a>
+
+                    <a asp-controller="Oracle" asp-action="Index" class="dashboard-card">
+                        <span class="dashboard-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 3v18" />
+                                <path d="M5 7h14" />
+                                <path d="M5 7l-3 6h6l-3-6z" />
+                                <path d="M19 7l-3 6h6l-3-6z" />
+                                <path d="M8 21h8" />
+                            </svg>
+                        </span>
+                        <span class="dashboard-card-title">Równowaga świata</span>
+                        <span class="dashboard-card-desc">Odczyty Wyroczni Delfickiej i zalecenia dla bogów</span>
+                    </a>
+                }
+
+                @if (isHero)
+                {
+                    <a asp-controller="Misje" asp-action="Index" class="dashboard-card">
+                        <span class="dashboard-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14.5 17.5 3 6V3h3l11.5 11.5" />
+                                <path d="M13 19l6-6" />
+                                <path d="M16 16l4 4" />
+                                <path d="M9.5 17.5 21 6V3h-3L6.5 14.5" />
+                                <path d="M11 19l-6-6" />
+                            </svg>
+                        </span>
+                        <span class="dashboard-card-title">Dostępne misje</span>
+                        <span class="dashboard-card-desc">Przeglądaj zadania zlecone przez bogów i podejmuj się wyzwań</span>
+                    </a>
+
+                    <a asp-controller="Misje" asp-action="Moje" class="dashboard-card">
+                        <span class="dashboard-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M8 3h10a2 2 0 0 1 2 2v12a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h1z" />
+                                <path d="M11 8h5M11 12h5" />
+                            </svg>
+                        </span>
+                        <span class="dashboard-card-title">Moje misje i raporty</span>
+                        <span class="dashboard-card-desc">Zarządzaj przyjętymi wyprawami i zgłaszaj ich wykonanie</span>
+                    </a>
+                }
+
+                @if (isHades)
+                {
+                    <a asp-controller="Podziemia" asp-action="Index" class="dashboard-card">
+                        <span class="dashboard-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 3v18" />
+                                <path d="M5 7h14" />
+                                <path d="M5 7l-3 6h6l-3-6z" />
+                                <path d="M19 7l-3 6h6l-3-6z" />
+                                <path d="M8 21h8" />
+                            </svg>
+                        </span>
+                        <span class="dashboard-card-title">Nić Życia i Rejestr Dusz</span>
+                        <span class="dashboard-card-desc">Monitoruj Nić Życia śmiertelników i rejestruj dusze w Podziemiach</span>
+                    </a>
+
+                    <a asp-controller="Podziemia" asp-action="Index" class="dashboard-card">
+                        <span class="dashboard-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M8 3h10a2 2 0 0 1 2 2v12a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h1z" />
+                                <path d="M11 8h5M11 12h5" />
+                            </svg>
+                        </span>
+                        <span class="dashboard-card-title">Sąd Hadesa i Akt Życia (PDF)</span>
+                        <span class="dashboard-card-desc">Przeprowadzaj sąd i generuj oficjalny werdykt w formacie PDF</span>
+                    </a>
+                }
+
+                @if (isOracle && !isZeus && !isGod)
+                {
+                    <a asp-controller="Oracle" asp-action="Index" class="dashboard-card">
+                        <span class="dashboard-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 3v18" />
+                                <path d="M5 7h14" />
+                                <path d="M5 7l-3 6h6l-3-6z" />
+                                <path d="M19 7l-3 6h6l-3-6z" />
+                                <path d="M8 21h8" />
+                            </svg>
+                        </span>
+                        <span class="dashboard-card-title">Równowaga Świata (API)</span>
+                        <span class="dashboard-card-desc">Odczytaj znaki z nieba z API pogodowego i oceń harmonię krain</span>
+                    </a>
+
+                    <a asp-controller="Oracle" asp-action="Index" class="dashboard-card">
+                        <span class="dashboard-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M8 3h10a2 2 0 0 1 2 2v12a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h1z" />
+                                <path d="M11 8h5M11 12h5" />
+                            </svg>
+                        </span>
+                        <span class="dashboard-card-title">Przepowiednie i rekomendacje</span>
+                        <span class="dashboard-card-desc">Generuj wskazówki dla interwencji bogów i wyroków</span>
+                    </a>
+                }
+
+                @if (isMortal)
+                {
+                    <a asp-controller="Modlitwy" asp-action="Index" class="dashboard-card">
+                        <span class="dashboard-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M8 3h10a2 2 0 0 1 2 2v12a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h1z" />
+                                <path d="M8 3v12a2 2 0 0 1-2 2" />
+                                <path d="M11 8h5M11 12h5" />
+                            </svg>
+                        </span>
+                        <span class="dashboard-card-title">Moje modlitwy</span>
+                        <span class="dashboard-card-desc">Twoje zgłoszenia, złożone ofiary oraz decyzje bogów</span>
+                    </a>
+
+                    <a asp-controller="Modlitwy" asp-action="Create" class="dashboard-card">
+                        <span class="dashboard-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 5v14M5 12h14" />
+                            </svg>
+                        </span>
+                        <span class="dashboard-card-title">Złóż modlitwę i ofiarę</span>
+                        <span class="dashboard-card-desc">Wybierz bóstwo, napisz prośbę i dołącz zdjęcie daru</span>
+                    </a>
+
+                    <a asp-controller="Podziemia" asp-action="MojaNic" class="dashboard-card">
+                        <span class="dashboard-card-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 3v18" />
+                                <path d="M5 7h14" />
+                                <path d="M5 7l-3 6h6l-3-6z" />
+                                <path d="M19 7l-3 6h6l-3-6z" />
+                                <path d="M8 21h8" />
+                            </svg>
+                        </span>
+                        <span class="dashboard-card-title">Moja Nić Życia</span>
+                        <span class="dashboard-card-desc">Sprawdź długość swojej nici życia, werdykt Podziemi i pobierz Akt PDF</span>
+                    </a>
+                }
+
+                <a asp-controller="Profile" asp-action="Index" class="dashboard-card">
+                    <span class="dashboard-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="8" r="4" />
+                            <path d="M5 20a7 7 0 0 1 14 0" />
+                        </svg>
+                    </span>
+                    <span class="dashboard-card-title">Twój profil</span>
+                    <span class="dashboard-card-desc">Informacje o Twoim koncie i nadanych uprawnieniach</span>
+                </a>
+
+                <a asp-controller="Account" asp-action="ChangePassword" class="dashboard-card">
+                    <span class="dashboard-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="11" width="16" height="9" rx="2" />
+                            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                        </svg>
+                    </span>
+                    <span class="dashboard-card-title">Bezpieczeństwo konta</span>
+                    <span class="dashboard-card-desc">Zmiana hasła dostępu do systemu OLYMPUS</span>
+                </a>
+            </div>
+        </section>
+
+        <div class="olympus-frieze-section" aria-hidden="true">
+            <div class="greek-meander-bar"></div>
+            <div class="olympus-frieze-wrap">
+                <img src="~/images/greek-frieze.png"
+                     alt=""
+                     class="olympus-frieze-img"
+                     onerror="this.closest('.olympus-frieze-section').style.display='none'" />
+            </div>
+            <div class="greek-meander-bar"></div>
+        </div>
+    </div>
+}

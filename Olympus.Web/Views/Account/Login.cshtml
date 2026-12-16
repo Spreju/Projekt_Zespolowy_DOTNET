@@ -1,55 +1,119 @@
-
 @model Olympus.Web.ViewModels.LoginViewModel
 
 @{
     ViewData["Title"] = "Logowanie";
+    ViewData["IsLandingPage"] = true;
 }
 
-<h2>Zaloguj się do OLYMPUS</h2>
-
-<form asp-controller="Account"
-      asp-action="Login"
-      method="post">
-
-    <input type="hidden"
-           name="returnUrl"
-           value="@ViewData["ReturnUrl"]" />
-
-    <div asp-validation-summary="ModelOnly"
-         class="text-danger"></div>
-
-    <div class="mb-3">
-        <label asp-for="Email" class="form-label"></label>
-
-        <input asp-for="Email"
-               class="form-control" />
-
-        <span asp-validation-for="Email"
-              class="text-danger"></span>
+<section class="welcome-screen welcome-screen-static" id="welcomeScreen" aria-labelledby="loginTitle">
+    <div class="welcome-backdrop" aria-hidden="true">
+        <div class="welcome-bg-layer" data-phase="dawn"></div>
+        <div class="welcome-bg-layer" data-phase="day"></div>
+        <div class="welcome-bg-layer" data-phase="evening"></div>
+        <div class="welcome-bg-layer" data-phase="night"></div>
     </div>
 
-    <div class="mb-3">
-        <label asp-for="Password" class="form-label"></label>
+    <div class="welcome-shade" aria-hidden="true"></div>
 
-        <input asp-for="Password"
-               class="form-control" />
+    <div class="welcome-stage">
+        <p class="welcome-overline">ŚWIAT BOGÓW I ŚMIERTELNIKÓW</p>
 
-        <span asp-validation-for="Password"
-              class="text-danger"></span>
+        <div class="parchment parchment-auth">
+            <div class="parchment-roll parchment-roll-top" aria-hidden="true"></div>
+
+            <div class="parchment-sheet">
+                <div class="parchment-content">
+                    <p class="welcome-greeting">Witaj ponownie, wędrowcze</p>
+                    <h1 id="loginTitle" class="olympus-auth-title">OLYMPUS</h1>
+                    <div class="welcome-ornament" aria-hidden="true">
+                        <span></span>
+                        <span class="welcome-ornament-diamond"></span>
+                        <span></span>
+                    </div>
+
+                    <form asp-controller="Account"
+                          asp-action="Login"
+                          method="post"
+                          class="olympus-auth-form">
+
+                        <input type="hidden"
+                               name="returnUrl"
+                               value="@ViewData["ReturnUrl"]" />
+
+                        @if (TempData["SuccessMessage"] is string successMessage)
+                        {
+                            <div class="olympus-alert olympus-alert-success" role="status">
+                                @successMessage
+                            </div>
+                        }
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="olympus-validation-summary"></div>
+
+                        <div class="olympus-field">
+                            <label asp-for="Email" class="olympus-label"></label>
+                            <input asp-for="Email"
+                                   class="olympus-input"
+                                   autocomplete="username"
+                                   placeholder="np. herakles@olympus.pl" />
+                            <span asp-validation-for="Email"
+                                  class="olympus-field-error"></span>
+                        </div>
+
+                        <div class="olympus-field">
+                            <label asp-for="Password" class="olympus-label"></label>
+                            <input asp-for="Password"
+                                   class="olympus-input"
+                                   autocomplete="current-password"
+                                   placeholder="••••••••" />
+                            <span asp-validation-for="Password"
+                                  class="olympus-field-error"></span>
+                        </div>
+
+                        <div class="olympus-form-row">
+                            <label class="olympus-checkbox">
+                                <input asp-for="RememberMe" class="olympus-checkbox-input" />
+                                <span>@Html.DisplayNameFor(m => m.RememberMe)</span>
+                            </label>
+
+                            <a asp-controller="Account"
+                               asp-action="ForgotPassword"
+                               class="olympus-link olympus-link-subtle">
+                                Nie pamiętasz hasła?
+                            </a>
+                        </div>
+
+                        <div class="olympus-auth-submit">
+                            <button type="submit" class="welcome-button welcome-button-primary olympus-submit-btn">
+                                Zaloguj się
+                            </button>
+                        </div>
+
+                        <div class="olympus-auth-links">
+                            <p class="olympus-switch-text">
+                                Nie masz jeszcze konta?
+                                <a asp-controller="Account"
+                                   asp-action="Register"
+                                   class="olympus-link">
+                                    Zarejestruj się
+                                </a>
+                            </p>
+                            <a asp-controller="Home"
+                               asp-action="Index"
+                               class="olympus-back-link">
+                                &larr; Powrót na stronę główną
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="parchment-roll parchment-roll-bottom" aria-hidden="true"></div>
+        </div>
+
+        <p class="welcome-footnote">LOS ŚWIATA JEST W TWOICH RĘKACH</p>
     </div>
-
-    <div class="form-check mb-3">
-        <input asp-for="RememberMe"
-               class="form-check-input" />
-
-        <label asp-for="RememberMe"
-               class="form-check-label"></label>
-    </div>
-
-    <button type="submit" class="btn btn-primary">
-        Zaloguj się
-    </button>
-</form>
+</section>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

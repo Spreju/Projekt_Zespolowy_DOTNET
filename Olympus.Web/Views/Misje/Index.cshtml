@@ -1,0 +1,59 @@
+@model Olympus.Web.ViewModels.MisjaIndexViewModel
+
+@{
+    ViewData["Title"] = "Misje";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h2 mb-0">Misje dla herosów</h1>
+    @if (Model.MozeZlecac)
+    {
+        <a asp-action="Create" class="btn btn-primary">Zleć misję</a>
+    }
+</div>
+
+<partial name="_Komunikaty" />
+
+@if (!Model.Misje.Any())
+{
+    <p class="text-muted">Nie ma jeszcze żadnych misji.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Tytuł</th>
+                    <th>Zleca</th>
+                    <th>Trudność</th>
+                    <th>Termin</th>
+                    <th>Status</th>
+                    <th>Herosi</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in Model.Misje)
+                {
+                    <tr>
+                        <td>@m.Tytul</td>
+                        <td>@m.Bog.Imie</td>
+                        <td>@m.PoziomTrudnosci / 5</td>
+                        <td>@(m.Termin?.ToString("dd.MM.yyyy") ?? "—")</td>
+                        <td><partial name="_StatusBadge" model="m.Status" /></td>
+                        <td>@m.Herosi.Count</td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@m.Id" class="btn btn-sm btn-outline-secondary">Szczegóły</a>
+                            @if (Model.MozeZarzadzac(m))
+                            {
+                                <a asp-action="Edit" asp-route-id="@m.Id" class="btn btn-sm btn-outline-primary">Edytuj</a>
+                                <a asp-action="Delete" asp-route-id="@m.Id" class="btn btn-sm btn-outline-danger">Usuń</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

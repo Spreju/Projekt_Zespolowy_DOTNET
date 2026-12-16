@@ -1,0 +1,30 @@
+@model Olympus.Core.Entities.Misja
+
+@{
+    ViewData["Title"] = "Usuń misję";
+}
+
+<h1 class="h2">Usunąć misję?</h1>
+<p class="text-danger">Tej operacji nie można cofnąć.</p>
+
+<dl class="row">
+    <dt class="col-sm-3">Tytuł</dt>
+    <dd class="col-sm-9">@Model.Tytul</dd>
+
+    <dt class="col-sm-3">Zleca</dt>
+    <dd class="col-sm-9">@Model.Bog.Imie</dd>
+
+    <dt class="col-sm-3">Herosi</dt>
+    <dd class="col-sm-9">
+        @Model.Herosi.Count
+        @if (Model.Herosi.Any())
+        {
+            <span class="text-danger">(ich przypisania i raporty również zostaną usunięte)</span>
+        }
+    </dd>
+</dl>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Usuń</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-link">Anuluj</a>
+</form>

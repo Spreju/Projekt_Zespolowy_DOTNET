@@ -1,0 +1,89 @@
+@model IEnumerable<Olympus.Core.Entities.NicZycia>
+@using Olympus.Core.Entities
+@{
+    ViewData["Title"] = "Podziemia Hadesa — Nici Życia";
+}
+
+<h2 class="mb-3">Podziemia Hadesa — Rejestr Nici Życia i Sąd Dusz</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Śmiertelnik</th>
+            <th>Pobożność</th>
+            <th>Długość Nici</th>
+            <th>Status</th>
+            <th>Przeznaczenie</th>
+            <th>Akcje</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var n in Model)
+        {
+            <tr>
+                <td class="fw-bold">@n.Smiertelnik.Imie</td>
+                <td>@n.Smiertelnik.PoziomPoboznosci pkt</td>
+                <td style="min-width: 185px;">
+                    @if (n.Status == StatusZycia.Aktywna)
+                    {
+                        <form asp-action="ZmienDlugosc" method="post" class="d-flex gap-1 align-items-center">
+                            <input type="hidden" name="id" value="@n.Id" />
+                            <input type="number" name="nowaDlugosc" value="@n.DlugoscNici" min="1" max="100" class="form-control form-control-sm" style="width: 75px;" />
+                            <span>%</span>
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Zmień</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span>0% (przecięta)</span>
+                    }
+                </td>
+                <td>
+                    @switch (n.Status)
+                    {
+                        case StatusZycia.Aktywna:
+                            <span class="badge bg-success">Aktywna</span>
+                            break;
+                        case StatusZycia.Przecieta:
+                            <span class="badge bg-warning text-dark">Oczekuje na Sąd</span>
+                            break;
+                        case StatusZycia.Osadzona:
+                            <span class="badge bg-dark">Osądzona</span>
+                            break;
+                    }
+                </td>
+                <td>@(n.Przeznaczenie?.ToString() ?? "-")</td>
+                <td>
+                    <div class="d-flex gap-1">
+                        <a asp-action="Details" asp-route-id="@n.Id" class="btn btn-sm btn-outline-primary">Szczegóły</a>
+
+                        @if (n.Status == StatusZycia.Aktywna)
+                        {
+                            <form asp-action="Przetnij" method="post" onsubmit="return confirm('Czy na pewno przeciąć nić życia tego śmiertelnika?');">
+                                <input type="hidden" name="id" value="@n.Id" />
+                                <button type="submit" class="btn btn-sm btn-danger">Przetnij nić</button>
+                            </form>
+                        }
+                        else if (n.Status == StatusZycia.Przecieta)
+                        {
+                            <a asp-action="Sad" asp-route-id="@n.Id" class="btn btn-sm btn-warning">Przeprowadź Sąd</a>
+                        }
+                        else if (n.Status == StatusZycia.Osadzona)
+                        {
+                            <a asp-action="PobierzPdf" asp-route-id="@n.Id" class="btn btn-sm btn-success">Akt PDF</a>
+                        }
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
