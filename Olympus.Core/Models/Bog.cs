@@ -7,8 +7,8 @@ namespace Olympus.Core.Entities
     public class Bog
     {
         public int Id { get; set; }
-        public string Imie { get; set; }
-        public string Domena { get; set; }
+        public string Imie { get; set; } = string.Empty;
+        public string Domena { get; set; } = string.Empty;
 
         // Relacja OneToMany: Jeden Bóg otrzymuje wiele modlitw
         public ICollection<Modlitwa> Modlitwy { get; set; } = new List<Modlitwa>();

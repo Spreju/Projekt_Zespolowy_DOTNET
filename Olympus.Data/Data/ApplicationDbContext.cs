@@ -18,6 +18,8 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Smiertelnik> Smiertelnicy => Set<Smiertelnik>();
     public DbSet<Modlitwa> Modlitwy => Set<Modlitwa>();
 
+    public DbSet<NicZycia> NiciZycia => Set<NicZycia>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder); // konieczne dla tabel Identity

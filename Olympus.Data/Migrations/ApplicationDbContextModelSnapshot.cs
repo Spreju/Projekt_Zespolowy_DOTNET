@@ -336,6 +336,54 @@ namespace Olympus.Data.Migrations
                     b.ToTable("Modlitwy");
                 });
 
+            modelBuilder.Entity("Olympus.Core.Entities.NicZycia", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("DataOsadzenia")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DataPrzeciecia")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("DataUtworzenia")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DlugoscNici")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Przeznaczenie")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<string>("SedziaUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<int>("SmiertelnikId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("UzasadnienieWyroku")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SmiertelnikId")
+                        .IsUnique();
+
+                    b.ToTable("NiciZycia");
+                });
+
             modelBuilder.Entity("Olympus.Core.Entities.Smiertelnik", b =>
                 {
                     b.Property<int>("Id")
@@ -543,6 +591,17 @@ namespace Olympus.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Bog");
+
+                    b.Navigation("Smiertelnik");
+                });
+
+            modelBuilder.Entity("Olympus.Core.Entities.NicZycia", b =>
+                {
+                    b.HasOne("Olympus.Core.Entities.Smiertelnik", "Smiertelnik")
+                        .WithOne()
+                        .HasForeignKey("Olympus.Core.Entities.NicZycia", "SmiertelnikId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Smiertelnik");
                 });

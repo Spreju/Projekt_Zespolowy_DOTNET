@@ -81,125 +81,137 @@
                                     @if (User.IsInRole("Zeus"))
                                     {
                                         <a asp-controller="Admin"
-                                           asp-action="Index"
-                                           class="sidebar-link @(currentController == "Admin" ? "is-active" : string.Empty)">
+                                        asp-action="Index"
+                                        class="sidebar-link @(currentController == "Admin" ? "is-active" : string.Empty)">
                                             <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
                                             <span>Panel Zeusa</span>
                                         </a>
 
                                         <a asp-controller="Modlitwy"
-                                           asp-action="Skrzynka"
-                                           class="sidebar-link @(currentController == "Modlitwy" ? "is-active" : string.Empty)">
+                                        asp-action="Skrzynka"
+                                        class="sidebar-link @(currentController == "Modlitwy" ? "is-active" : string.Empty)">
                                             <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
                                             <span>Wszystkie modlitwy</span>
                                         </a>
 
                                         <a asp-controller="Misje"
-                                           asp-action="Index"
-                                           class="sidebar-link @(currentController == "Misje" ? "is-active" : string.Empty)">
+                                        asp-action="Index"
+                                        class="sidebar-link @(currentController == "Misje" ? "is-active" : string.Empty)">
                                             <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
                                             <span>Misje</span>
                                         </a>
 
                                         <a asp-controller="Interwencje"
-                                           asp-action="Index"
-                                           class="sidebar-link @(currentController == "Interwencje" ? "is-active" : string.Empty)">
+                                        asp-action="Index"
+                                        class="sidebar-link @(currentController == "Interwencje" ? "is-active" : string.Empty)">
                                             <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
                                             <span>Interwencje</span>
                                         </a>
 
                                         <a asp-controller="Podziemia"
-                                           asp-action="Index"
-                                           class="sidebar-link @(currentController == "Podziemia" ? "is-active" : string.Empty)">
+                                        asp-action="Index"
+                                        class="sidebar-link @(currentController == "Podziemia" && currentAction != "MojaNic" ? "is-active" : string.Empty)">
                                             <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
                                             <span>Podziemia</span>
                                         </a>
 
                                         <a asp-controller="Oracle"
-                                           asp-action="Index"
-                                           class="sidebar-link @(currentController == "Oracle" ? "is-active" : string.Empty)">
+                                        asp-action="Index"
+                                        class="sidebar-link @(currentController == "Oracle" ? "is-active" : string.Empty)">
                                             <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
                                             <span>Wyrocznia</span>
                                         </a>
                                     }
-                                    else if (User.IsInRole("God"))
+
+                                    @if (User.IsInRole("God") && !User.IsInRole("Zeus"))
                                     {
                                         <a asp-controller="Modlitwy"
-                                           asp-action="Skrzynka"
-                                           class="sidebar-link @(currentController == "Modlitwy" ? "is-active" : string.Empty)">
+                                        asp-action="Skrzynka"
+                                        class="sidebar-link @(currentController == "Modlitwy" ? "is-active" : string.Empty)">
                                             <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
                                             <span>Modlitwy i ofiary</span>
                                         </a>
 
                                         <a asp-controller="Misje"
-                                           asp-action="Index"
-                                           class="sidebar-link @(currentController == "Misje" ? "is-active" : string.Empty)">
+                                        asp-action="Index"
+                                        class="sidebar-link @(currentController == "Misje" ? "is-active" : string.Empty)">
                                             <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
                                             <span>Misje dla herosów</span>
                                         </a>
 
                                         <a asp-controller="Interwencje"
-                                           asp-action="Index"
-                                           class="sidebar-link @(currentController == "Interwencje" ? "is-active" : string.Empty)">
+                                        asp-action="Index"
+                                        class="sidebar-link @(currentController == "Interwencje" ? "is-active" : string.Empty)">
                                             <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
                                             <span>Interwencje boskie</span>
                                         </a>
 
                                         <a asp-controller="Oracle"
-                                           asp-action="Index"
-                                           class="sidebar-link @(currentController == "Oracle" ? "is-active" : string.Empty)">
+                                        asp-action="Index"
+                                        class="sidebar-link @(currentController == "Oracle" ? "is-active" : string.Empty)">
                                             <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
                                             <span>Wyrocznia</span>
                                         </a>
                                     }
-                                    else if (User.IsInRole("Hero"))
+
+                                    @if (User.IsInRole("Hero"))
                                     {
                                         <a asp-controller="Misje"
-                                           asp-action="Index"
-                                           class="sidebar-link @(currentController == "Misje" && currentAction != "Moje" ? "is-active" : string.Empty)">
+                                        asp-action="Index"
+                                        class="sidebar-link @(currentController == "Misje" && currentAction != "Moje" ? "is-active" : string.Empty)">
                                             <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
                                             <span>Dostępne misje</span>
                                         </a>
 
                                         <a asp-controller="Misje"
-                                           asp-action="Moje"
-                                           class="sidebar-link @(currentController == "Misje" && currentAction == "Moje" ? "is-active" : string.Empty)">
+                                        asp-action="Moje"
+                                        class="sidebar-link @(currentController == "Misje" && currentAction == "Moje" ? "is-active" : string.Empty)">
                                             <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
                                             <span>Moje misje</span>
                                         </a>
                                     }
-                                    else if (User.IsInRole("Hades"))
+
+                                    @if (User.IsInRole("Hades") && !User.IsInRole("Zeus"))
                                     {
                                         <a asp-controller="Podziemia"
-                                           asp-action="Index"
-                                           class="sidebar-link @(currentController == "Podziemia" ? "is-active" : string.Empty)">
+                                        asp-action="Index"
+                                        class="sidebar-link @(currentController == "Podziemia" && currentAction != "MojaNic" ? "is-active" : string.Empty)">
                                             <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
                                             <span>Podziemia i Sąd</span>
                                         </a>
                                     }
-                                    else if (User.IsInRole("Oracle"))
+
+                                    @if (User.IsInRole("Oracle") && !User.IsInRole("Zeus") && !User.IsInRole("God"))
                                     {
                                         <a asp-controller="Oracle"
-                                           asp-action="Index"
-                                           class="sidebar-link @(currentController == "Oracle" ? "is-active" : string.Empty)">
+                                        asp-action="Index"
+                                        class="sidebar-link @(currentController == "Oracle" ? "is-active" : string.Empty)">
                                             <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
                                             <span>Wyrocznia</span>
                                         </a>
                                     }
-                                    else
+
+                                    @if (User.IsInRole("Mortal"))
                                     {
                                         <a asp-controller="Modlitwy"
-                                           asp-action="Index"
-                                           class="sidebar-link @(currentController == "Modlitwy" && currentAction != "Create" ? "is-active" : string.Empty)">
+                                        asp-action="Index"
+                                        class="sidebar-link @(currentController == "Modlitwy" && currentAction != "Create" ? "is-active" : string.Empty)">
                                             <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
                                             <span>Moje modlitwy</span>
                                         </a>
 
                                         <a asp-controller="Modlitwy"
-                                           asp-action="Create"
-                                           class="sidebar-link @(currentController == "Modlitwy" && currentAction == "Create" ? "is-active" : string.Empty)">
+                                        asp-action="Create"
+                                        class="sidebar-link @(currentController == "Modlitwy" && currentAction == "Create" ? "is-active" : string.Empty)">
                                             <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
                                             <span>Złóż modlitwę</span>
+                                        </a>
+
+                                        <a asp-controller="Podziemia"
+                                        asp-action="MojaNic"
+                                        class="sidebar-link @(currentController == "Podziemia" && currentAction == "MojaNic" ? "is-active" : string.Empty)">
+                                            <span class="sidebar-chevron" aria-hidden="true">&rsaquo;</span>
+                                            <span>Moja Nić Życia</span>
                                         </a>
                                     }
 
