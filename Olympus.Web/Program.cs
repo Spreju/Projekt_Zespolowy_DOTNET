@@ -56,6 +56,9 @@ builder.Services.AddHttpClient<IOracleService, OracleService>(client =>
 builder.Services.AddScoped<IHadesService, HadesService>();
 builder.Services.AddScoped<ISadDuszyPdfService, QuestPdfSadDuszyService>();
 
+// Moduł interwencji boskich
+builder.Services.AddScoped<IInterwencjaService, InterwencjaService>();
+
 var app = builder.Build();
 
 // Role, bóstwa oraz konta systemowe (operacje idempotentne)

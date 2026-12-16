@@ -1,0 +1,14 @@
+@model Olympus.Core.Entities.TypInterwencji
+
+@switch (Model)
+{
+    case Olympus.Core.Entities.TypInterwencji.Blogoslawienstwo:
+        <span>Błogosławieństwo</span>
+        break;
+    case Olympus.Core.Entities.TypInterwencji.Kara:
+        <span>Kara</span>
+        break;
+    default:
+        <span>Zjawisko naturalne</span>
+        break;
+}

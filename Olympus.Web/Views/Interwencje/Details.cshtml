@@ -1,0 +1,73 @@
+@model Olympus.Web.ViewModels.InterwencjaDetailsViewModel
+
+@{
+    ViewData["Title"] = "Szczegóły interwencji";
+    var i = Model.Interwencja;
+}
+
+<h1 class="h2">Interwencja #@i.Id</h1>
+<hr />
+
+<partial name="_Komunikaty" />
+
+<dl class="row">
+    <dt class="col-sm-3">Bóstwo</dt>
+    <dd class="col-sm-9">@i.Bog.Imie</dd>
+
+    <dt class="col-sm-3">Rodzaj</dt>
+    <dd class="col-sm-9"><partial name="_Typ" model="i.Typ" /></dd>
+
+    <dt class="col-sm-3">Kraina</dt>
+    <dd class="col-sm-9">@i.Kraina</dd>
+
+    <dt class="col-sm-3">Zasięg</dt>
+    <dd class="col-sm-9">@(i.CzyGlobalna ? "Globalna" : "Lokalna")</dd>
+
+    <dt class="col-sm-3">Opis</dt>
+    <dd class="col-sm-9">@i.Opis</dd>
+
+    <dt class="col-sm-3">Status</dt>
+    <dd class="col-sm-9"><partial name="_StatusBadge" model="i.Status" /></dd>
+
+    <dt class="col-sm-3">Zlecona</dt>
+    <dd class="col-sm-9">@i.DataUtworzenia.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd>
+
+    @if (i.DataRozpatrzenia.HasValue)
+    {
+        <dt class="col-sm-3">Weszła w życie / rozpatrzona</dt>
+        <dd class="col-sm-9">@i.DataRozpatrzenia.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd>
+    }
+
+    @if (!string.IsNullOrEmpty(i.KomentarzZeusa))
+    {
+        <dt class="col-sm-3">Komentarz Zeusa</dt>
+        <dd class="col-sm-9">@i.KomentarzZeusa</dd>
+    }
+</dl>
+
+@if (Model.MozeRozpatrywac)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <h2 class="h5">Decyzja Zeusa</h2>
+            <form asp-action="Rozpatrz" method="post">
+                <input type="hidden" name="Id" value="@i.Id" />
+                <div class="mb-2">
+                    <label for="Komentarz" class="form-label">Komentarz (wymagany przy odrzuceniu)</label>
+                    <input id="Komentarz" name="Komentarz" class="form-control" maxlength="500" />
+                </div>
+                <button type="submit" name="Zatwierdz" value="true" class="btn btn-success">Zatwierdź</button>
+                <button type="submit" name="Zatwierdz" value="false" class="btn btn-outline-danger">Odrzuć</button>
+            </form>
+        </div>
+    </div>
+}
+
+<div>
+    @if (Model.MozeEdytowac)
+    {
+        <a asp-action="Edit" asp-route-id="@i.Id" class="btn btn-outline-primary">Edytuj</a>
+    }
+    <a asp-action="Delete" asp-route-id="@i.Id" class="btn btn-outline-danger">Odwołaj</a>
+    <a asp-action="Index" class="btn btn-link">Powrót do listy</a>
+</div>

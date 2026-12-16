@@ -1,0 +1,34 @@
+@using Olympus.Core.Entities
+@model Olympus.Web.ViewModels.InterwencjaFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<input type="hidden" asp-for="Id" />
+
+<div class="mb-3">
+    <label asp-for="Typ" class="form-label"></label>
+    <select asp-for="Typ" asp-items="Html.GetEnumSelectList<TypInterwencji>()" class="form-select">
+        <option value="">— wybierz rodzaj —</option>
+    </select>
+    <span asp-validation-for="Typ" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Opis" class="form-label"></label>
+    <textarea asp-for="Opis" class="form-control" rows="4" maxlength="1000"
+              placeholder="np. Burza nad wybrzeżem jako kara za brak ofiar"></textarea>
+    <span asp-validation-for="Opis" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Kraina" class="form-label"></label>
+    <input asp-for="Kraina" class="form-control" maxlength="300" placeholder="np. Attyka albo Attyka, Sparta, Teby" />
+    <span asp-validation-for="Kraina" class="text-danger"></span>
+</div>
+
+<div class="mb-3 form-check">
+    <input asp-for="CzyGlobalna" class="form-check-input" />
+    <label asp-for="CzyGlobalna" class="form-check-label"></label>
+    <div class="form-text">Zaznacz, jeśli interwencja obejmuje kilka krain. Taka interwencja wejdzie w życie dopiero po decyzji Zeusa.</div>
+    <span asp-validation-for="CzyGlobalna" class="text-danger"></span>
+</div>
