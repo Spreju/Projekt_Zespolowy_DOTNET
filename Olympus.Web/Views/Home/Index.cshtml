@@ -118,7 +118,8 @@ else
         stats.Add(("Modlitwy do rozpatrzenia", oczekujace.ToString()));
         stats.Add(("Aktywne misje", mojeMisje.ToString()));
     }
-    else if (isHero)
+
+    if (isHero)
     {
         var dostepne = await DbContext.Misje.AsNoTracking().CountAsync(m => m.Status == StatusMisji.Aktywna);
         var moje = await DbContext.MisjeHerosow.AsNoTracking()
@@ -128,20 +129,23 @@ else
         stats.Add(("W trakcie", moje.Count(x => x.Status == StatusRealizacji.Przyjeta).ToString()));
         stats.Add(("Ukończone wyprawy", moje.Count(x => x.Status == StatusRealizacji.Wykonana).ToString()));
     }
-    else if (isHades)
+
+    if (isHades && !isZeus)
     {
         var smiertelnicy = await DbContext.Smiertelnicy.AsNoTracking().CountAsync();
         stats.Add(("Królestwo", "Podziemia i Tartar"));
         stats.Add(("Rejestr śmiertelników", smiertelnicy.ToString()));
         stats.Add(("Dokumenty sądu", "Akt Życia (PDF)"));
     }
-    else if (isOracle)
+
+    if (isOracle && !isZeus && !isGod)
     {
         stats.Add(("Świątynia", "Wyrocznia Delficka"));
         stats.Add(("Źródło znaków", "Open-Meteo API"));
         stats.Add(("Zadanie", "Monitor Równowagi Świata"));
     }
-    else if (isMortal)
+
+    if (isMortal)
     {
         var smiertelnik = await DbContext.Smiertelnicy.AsNoTracking().FirstOrDefaultAsync(s => s.UserId == userId);
         var mojeModlitwy = await DbContext.Modlitwy.AsNoTracking()
@@ -282,7 +286,8 @@ else
                         <span class="dashboard-card-desc">Odczyty Wyroczni Delfickiej i zalecenia dla bogów</span>
                     </a>
                 }
-                else if (isHero)
+
+                @if (isHero)
                 {
                     <a asp-controller="Misje" asp-action="Index" class="dashboard-card">
                         <span class="dashboard-card-icon" aria-hidden="true">
@@ -308,30 +313,9 @@ else
                         <span class="dashboard-card-title">Moje misje i raporty</span>
                         <span class="dashboard-card-desc">Zarządzaj przyjętymi wyprawami i zgłaszaj ich wykonanie</span>
                     </a>
-
-                    <a asp-controller="Profile" asp-action="Index" class="dashboard-card">
-                        <span class="dashboard-card-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="8" r="4" />
-                                <path d="M5 20a7 7 0 0 1 14 0" />
-                            </svg>
-                        </span>
-                        <span class="dashboard-card-title">Twój profil herosa</span>
-                        <span class="dashboard-card-desc">Informacje o Twoim koncie i nadanych uprawnieniach</span>
-                    </a>
-
-                    <a asp-controller="Account" asp-action="ChangePassword" class="dashboard-card">
-                        <span class="dashboard-card-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="4" y="11" width="16" height="9" rx="2" />
-                                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-                            </svg>
-                        </span>
-                        <span class="dashboard-card-title">Bezpieczeństwo konta</span>
-                        <span class="dashboard-card-desc">Zmiana hasła dostępu do systemu OLYMPUS</span>
-                    </a>
                 }
-                else if (isHades)
+
+                @if (isHades)
                 {
                     <a asp-controller="Podziemia" asp-action="Index" class="dashboard-card">
                         <span class="dashboard-card-icon" aria-hidden="true">
@@ -357,30 +341,9 @@ else
                         <span class="dashboard-card-title">Sąd Hadesa i Akt Życia (PDF)</span>
                         <span class="dashboard-card-desc">Przeprowadzaj sąd i generuj oficjalny werdykt w formacie PDF</span>
                     </a>
-
-                    <a asp-controller="Profile" asp-action="Index" class="dashboard-card">
-                        <span class="dashboard-card-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="8" r="4" />
-                                <path d="M5 20a7 7 0 0 1 14 0" />
-                            </svg>
-                        </span>
-                        <span class="dashboard-card-title">Twój profil</span>
-                        <span class="dashboard-card-desc">Informacje o koncie Władcy Podziemi</span>
-                    </a>
-
-                    <a asp-controller="Account" asp-action="ChangePassword" class="dashboard-card">
-                        <span class="dashboard-card-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="4" y="11" width="16" height="9" rx="2" />
-                                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-                            </svg>
-                        </span>
-                        <span class="dashboard-card-title">Bezpieczeństwo konta</span>
-                        <span class="dashboard-card-desc">Zmiana hasła dostępu do systemu OLYMPUS</span>
-                    </a>
                 }
-                else if (isOracle)
+
+                @if (isOracle && !isZeus && !isGod)
                 {
                     <a asp-controller="Oracle" asp-action="Index" class="dashboard-card">
                         <span class="dashboard-card-icon" aria-hidden="true">
@@ -406,30 +369,9 @@ else
                         <span class="dashboard-card-title">Przepowiednie i rekomendacje</span>
                         <span class="dashboard-card-desc">Generuj wskazówki dla interwencji bogów i wyroków</span>
                     </a>
-
-                    <a asp-controller="Profile" asp-action="Index" class="dashboard-card">
-                        <span class="dashboard-card-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="8" r="4" />
-                                <path d="M5 20a7 7 0 0 1 14 0" />
-                            </svg>
-                        </span>
-                        <span class="dashboard-card-title">Twój profil Wyroczni</span>
-                        <span class="dashboard-card-desc">Informacje o Twoim koncie i roli w systemie</span>
-                    </a>
-
-                    <a asp-controller="Account" asp-action="ChangePassword" class="dashboard-card">
-                        <span class="dashboard-card-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="4" y="11" width="16" height="9" rx="2" />
-                                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-                            </svg>
-                        </span>
-                        <span class="dashboard-card-title">Bezpieczeństwo konta</span>
-                        <span class="dashboard-card-desc">Zmiana hasła dostępu do systemu OLYMPUS</span>
-                    </a>
                 }
-                else
+
+                @if (isMortal)
                 {
                     <a asp-controller="Modlitwy" asp-action="Index" class="dashboard-card">
                         <span class="dashboard-card-icon" aria-hidden="true">
@@ -453,28 +395,42 @@ else
                         <span class="dashboard-card-desc">Wybierz bóstwo, napisz prośbę i dołącz zdjęcie daru</span>
                     </a>
 
-                    <a asp-controller="Profile" asp-action="Index" class="dashboard-card">
+                    <a asp-controller="Podziemia" asp-action="MojaNic" class="dashboard-card">
                         <span class="dashboard-card-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="8" r="4" />
-                                <path d="M5 20a7 7 0 0 1 14 0" />
+                                <path d="M12 3v18" />
+                                <path d="M5 7h14" />
+                                <path d="M5 7l-3 6h6l-3-6z" />
+                                <path d="M19 7l-3 6h6l-3-6z" />
+                                <path d="M8 21h8" />
                             </svg>
                         </span>
-                        <span class="dashboard-card-title">Twój profil</span>
-                        <span class="dashboard-card-desc">Informacje o koncie i poziom pobożności</span>
-                    </a>
-
-                    <a asp-controller="Account" asp-action="ChangePassword" class="dashboard-card">
-                        <span class="dashboard-card-icon" aria-hidden="true">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <rect x="4" y="11" width="16" height="9" rx="2" />
-                                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-                            </svg>
-                        </span>
-                        <span class="dashboard-card-title">Bezpieczeństwo konta</span>
-                        <span class="dashboard-card-desc">Zmiana hasła dostępu do systemu OLYMPUS</span>
+                        <span class="dashboard-card-title">Moja Nić Życia</span>
+                        <span class="dashboard-card-desc">Sprawdź długość swojej nici życia, werdykt Podziemi i pobierz Akt PDF</span>
                     </a>
                 }
+
+                <a asp-controller="Profile" asp-action="Index" class="dashboard-card">
+                    <span class="dashboard-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="8" r="4" />
+                            <path d="M5 20a7 7 0 0 1 14 0" />
+                        </svg>
+                    </span>
+                    <span class="dashboard-card-title">Twój profil</span>
+                    <span class="dashboard-card-desc">Informacje o Twoim koncie i nadanych uprawnieniach</span>
+                </a>
+
+                <a asp-controller="Account" asp-action="ChangePassword" class="dashboard-card">
+                    <span class="dashboard-card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="11" width="16" height="9" rx="2" />
+                            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                        </svg>
+                    </span>
+                    <span class="dashboard-card-title">Bezpieczeństwo konta</span>
+                    <span class="dashboard-card-desc">Zmiana hasła dostępu do systemu OLYMPUS</span>
+                </a>
             </div>
         </section>
 

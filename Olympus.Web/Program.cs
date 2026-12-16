@@ -8,6 +8,7 @@ using Olympus.Data.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
 var connectionString = builder.Configuration
     .GetConnectionString("DefaultConnection")
@@ -50,6 +51,10 @@ builder.Services.AddHttpClient<IOracleService, OracleService>(client =>
 {
     client.Timeout = TimeSpan.FromSeconds(10);
 });
+
+// Moduł nici życia
+builder.Services.AddScoped<IHadesService, HadesService>();
+builder.Services.AddScoped<ISadDuszyPdfService, QuestPdfSadDuszyService>();
 
 var app = builder.Build();
 

@@ -1,0 +1,48 @@
+@model Olympus.Core.Entities.NicZycia
+@using Olympus.Core.Entities
+@{
+    ViewData["Title"] = "Karta Nici Życia";
+}
+
+<h2 class="mb-3">Karta Nici Życia — @Model.Smiertelnik.Imie</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+<div class="card col-md-8 mb-4">
+    <div class="card-body">
+        <p><strong>Status nici:</strong> @Model.Status</p>
+        <p><strong>Długość nici:</strong> @Model.DlugoscNici%</p>
+        <p><strong>Poziom pobożności:</strong> @Model.Smiertelnik.PoziomPoboznosci pkt</p>
+        <p><strong>Data rozpoczęcia przędzenia:</strong> @Model.DataUtworzenia.ToString("yyyy-MM-dd HH:mm") UTC</p>
+
+        @if (Model.DataPrzeciecia.HasValue)
+        {
+            <p><strong>Data przecięcia nici:</strong> @Model.DataPrzeciecia.Value.ToString("yyyy-MM-dd HH:mm") UTC</p>
+        }
+
+        @if (Model.Status == StatusZycia.Osadzona)
+        {
+            <hr />
+            <h5>Wyrok Sądu Dusz</h5>
+            <p><strong>Przeznaczenie:</strong> <span class="badge bg-dark fs-6">@Model.Przeznaczenie</span></p>
+            <p><strong>Uzasadnienie:</strong> @Model.UzasadnienieWyroku</p>
+            <p><strong>Data wyroku:</strong> @Model.DataOsadzenia?.ToString("yyyy-MM-dd HH:mm") UTC</p>
+
+            <a asp-action="PobierzPdf" asp-route-id="@Model.Id" class="btn btn-success mt-2">
+                Pobierz oficjalny Akt Sądu (PDF)
+            </a>
+        }
+    </div>
+</div>
+
+@if (User.IsInRole(Olympus.DATA.Identity.UserRoles.Hades) || User.IsInRole(Olympus.DATA.Identity.UserRoles.Zeus))
+{
+    <a asp-action="Index" class="btn btn-secondary">Powrót do rejestru Podziemi</a>
+}
