@@ -1,0 +1,69 @@
+@using Olympus.Core.Entities
+@model IReadOnlyList<Interwencja>
+
+@{
+    ViewData["Title"] = "Interwencje boskie";
+    var jestZeusem = User.IsInRole("Zeus");
+    var oczekujace = Model.Count(i => i.Status == StatusInterwencji.Oczekujaca);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <h1 class="h2 mb-0">@(jestZeusem ? "Wszystkie interwencje" : "Moje interwencje")</h1>
+    <div>
+        @if (jestZeusem)
+        {
+            <a asp-action="DoZatwierdzenia" class="btn btn-outline-primary">
+                Do zatwierdzenia <span class="badge bg-warning text-dark">@oczekujace</span>
+            </a>
+        }
+        <a asp-action="Create" class="btn btn-primary">Zleć interwencję</a>
+    </div>
+</div>
+<p class="text-muted">Interwencje lokalne wchodzą w życie od razu. Globalne (kilka krain) zatwierdza Zeus.</p>
+
+<partial name="_Komunikaty" />
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Brak interwencji. Kliknij „Zleć interwencję”, aby zesłać pierwszą.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    @if (jestZeusem)
+                    {
+                        <th>Bóstwo</th>
+                    }
+                    <th>Rodzaj</th>
+                    <th>Kraina</th>
+                    <th>Zasięg</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var i in Model)
+                {
+                    <tr>
+                        <td>@i.DataUtworzenia.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                        @if (jestZeusem)
+                        {
+                            <td>@i.Bog.Imie</td>
+                        }
+                        <td><partial name="_Typ" model="i.Typ" /></td>
+                        <td>@i.Kraina</td>
+                        <td>@(i.CzyGlobalna ? "Globalna" : "Lokalna")</td>
+                        <td><partial name="_StatusBadge" model="i.Status" /></td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@i.Id" class="btn btn-sm btn-outline-primary">Szczegóły</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,14 @@
+@model Olympus.Core.Entities.StatusInterwencji
+
+@switch (Model)
+{
+    case Olympus.Core.Entities.StatusInterwencji.Zatwierdzona:
+        <span class="badge bg-success">Zatwierdzona</span>
+        break;
+    case Olympus.Core.Entities.StatusInterwencji.Odrzucona:
+        <span class="badge bg-danger">Odrzucona</span>
+        break;
+    default:
+        <span class="badge bg-warning text-dark">Czeka na Zeusa</span>
+        break;
+}

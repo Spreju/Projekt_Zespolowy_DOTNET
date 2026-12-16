@@ -205,6 +205,59 @@ namespace Olympus.Data.Migrations
                     b.ToTable("Herosi");
                 });
 
+            modelBuilder.Entity("Olympus.Core.Entities.Interwencja", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("BogId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("CzyGlobalna")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("DataRozpatrzenia")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("DataUtworzenia")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("KomentarzZeusa")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Kraina")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("Opis")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Typ")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BogId");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("Interwencje");
+                });
+
             modelBuilder.Entity("Olympus.Core.Entities.Misja", b =>
                 {
                     b.Property<int>("Id")
@@ -546,6 +599,17 @@ namespace Olympus.Data.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
                 });
 
+            modelBuilder.Entity("Olympus.Core.Entities.Interwencja", b =>
+                {
+                    b.HasOne("Olympus.Core.Entities.Bog", "Bog")
+                        .WithMany("Interwencje")
+                        .HasForeignKey("BogId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Bog");
+                });
+
             modelBuilder.Entity("Olympus.Core.Entities.Misja", b =>
                 {
                     b.HasOne("Olympus.Core.Entities.Bog", "Bog")
@@ -616,6 +680,8 @@ namespace Olympus.Data.Migrations
 
             modelBuilder.Entity("Olympus.Core.Entities.Bog", b =>
                 {
+                    b.Navigation("Interwencje");
+
                     b.Navigation("Misje");
 
                     b.Navigation("Modlitwy");

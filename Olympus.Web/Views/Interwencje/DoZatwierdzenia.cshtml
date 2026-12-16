@@ -1,0 +1,47 @@
+@using Olympus.Core.Entities
+@model IReadOnlyList<Interwencja>
+
+@{
+    ViewData["Title"] = "Interwencje do zatwierdzenia";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <h1 class="h2 mb-0">Interwencje do zatwierdzenia</h1>
+    <a asp-action="Index" class="btn btn-link">Wszystkie interwencje</a>
+</div>
+<p class="text-muted">Interwencje globalne czekające na Twoją decyzję: <strong>@Model.Count</strong></p>
+
+<partial name="_Komunikaty" />
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Nic nie czeka na decyzję. Na Olimpie panuje spokój.</p>
+}
+else
+{
+    @foreach (var i in Model)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <h2 class="h5 mb-1">@i.Bog.Imie: <partial name="_Typ" model="i.Typ" /></h2>
+                    <small class="text-muted">@i.DataUtworzenia.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</small>
+                </div>
+                <p class="mb-1"><strong>Krainy:</strong> @i.Kraina</p>
+                <p>@i.Opis</p>
+
+                <form asp-action="Rozpatrz" method="post" class="row g-2 align-items-end">
+                    <input type="hidden" name="Id" value="@i.Id" />
+                    <div class="col-md-7">
+                        <label for="komentarz-@i.Id" class="form-label">Komentarz (wymagany przy odrzuceniu)</label>
+                        <input id="komentarz-@i.Id" name="Komentarz" class="form-control" maxlength="500" />
+                    </div>
+                    <div class="col-md-5 text-md-end">
+                        <button type="submit" name="Zatwierdz" value="true" class="btn btn-success">Zatwierdź</button>
+                        <button type="submit" name="Zatwierdz" value="false" class="btn btn-outline-danger">Odrzuć</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    }
+}

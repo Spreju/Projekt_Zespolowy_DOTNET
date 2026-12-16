@@ -19,6 +19,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Modlitwa> Modlitwy => Set<Modlitwa>();
 
     public DbSet<NicZycia> NiciZycia => Set<NicZycia>();
+    public DbSet<Interwencja> Interwencje => Set<Interwencja>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
